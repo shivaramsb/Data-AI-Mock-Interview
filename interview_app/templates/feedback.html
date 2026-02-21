@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Report - AI Interviewer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        dark: { 800: '#1f2937', 900: '#111827', 950: '#030712' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Score ring animation */
+        @keyframes ringFill {
+            from {
+                stroke-dashoffset: 339;
+            }
+
+            to {
+                stroke-dashoffset: var(--target-offset);
+            }
+        }
+
+        .score-ring {
+            stroke-dasharray: 339;
+            stroke-dashoffset: 339;
+            animation: ringFill 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            animation-delay: 0.4s;
+        }
+
+        /* Stat bar fill animation */
+        @keyframes barFill {
+            from {
+                width: 0%;
+            }
+
+            to {
+                width: var(--target-width);
+            }
+        }
+
+        .bar-fill {
+            animation: barFill 1.2s ease-out forwards;
+            animation-delay: 0.6s;
+        }
+
+        /* Filler word highlight */
+        .filler {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border-radius: 3px;
+            padding: 0 2px;
+            font-weight: 600;
+        }
+
+        /* Transcript pair cards */
+        .qa-card {
+            transition: all 0.2s ease;
+        }
+
+        .qa-card:hover {
+            border-color: #374151;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeSlideUp 0.4s ease forwards;
+        }
+
+        .skill-bar-fill {
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="bg-dark-950 text-gray-100 min-h-screen flex flex-col">
+    <script>
+        if (!localStorage.getItem('access_token')) window.location.href = '/login';
+    </script>
+
+    <!-- Header -->
+    <header
+        class="h-14 border-b border-gray-800 bg-dark-900 flex items-center justify-between px-6 flex-shrink-0 sticky top-0 z-30">
+        <div class="flex items-center gap-4">
+            <a href="/dashboard"
+                class="bg-dark-800 hover:bg-gray-700 border border-gray-700 w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
+                <i class="fas fa-arrow-left text-gray-400 text-xs"></i>
+            </a>
+            <div>
+                <h1 id="header-role" class="font-bold text-base text-white leading-tight">Interview Feedback</h1>
+                <p id="header-date" class="text-[10px] text-gray-500">Mock Interview</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button onclick="retryInterview()"
+                class="flex items-center gap-2 bg-dark-800 hover:bg-gray-700 border border-gray-700 text-gray-300 hover:text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all">
+                <i class="fas fa-redo-alt"></i> Retry
+            </button>
+            <button onclick="exportPDF()"
+                class="flex items-center gap-2 bg-dark-800 hover:bg-gray-700 border border-gray-700 text-gray-300 hover:text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </button>
+            <a href="/setup"
+                class="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg transition-all shadow-lg shadow-brand-500/20">
+                <i class="fas fa-rocket"></i> New Interview
+            </a>
+        </div>
+    </header>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="flex-1 flex flex-col items-center justify-center gap-4 py-20">
+        <div class="w-12 h-12 border-2 border-gray-800 border-t-brand-500 rounded-full animate-spin"></div>
+        <p class="text-gray-500 text-sm">Loading your feedback report...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden flex-1 flex flex-col items-center justify-center gap-4 py-20 text-center px-4">
+        <div class="w-16 h-16 bg-gray-800/50 rounded-2xl flex items-center justify-center mb-2">
+            <i class="fas fa-clipboard text-3xl text-gray-600"></i>
+        </div>
+        <h2 class="text-xl font-bold text-white">No Interview Data Found</h2>
+        <p class="text-gray-500 text-sm max-w-xs">Complete an interview session first. Your feedback will appear here
+            automatically.</p>
+        <a href="/setup"
+            class="mt-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition-all">
+            Start Interview
+        </a>
+    </div>
+
+    <!-- Main Content (hidden until data is loaded) -->
+    <main id="main-content" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 py-8 space-y-8">
+
+        <!-- Top row: Score ring + 3 stat cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+
+            <!-- Score Ring Card -->
+            <div
+                class="bg-dark-900 border border-gray-800 rounded-2xl p-6 flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-brand-600/5 to-transparent pointer-events-none">
+                </div>
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-4">Overall Score</p>
+                <div class="relative w-28 h-28 mb-4">
+                    <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#1f2937" stroke-width="10" />
+                        <circle id="score-ring" cx="60" cy="60" r="54" fill="none" stroke="#3b82f6" stroke-width="10"
+                            stroke-linecap="round" class="score-ring" style="--target-offset:339" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="score-display" class="text-3xl font-extrabold text-white">—</span>
+                        <span class="text-[10px] text-gray-500">/100</span>
+                    </div>
+                </div>
+                <div id="result-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-800 text-gray-400">
+                    —
+                </div>
+            </div>
+
+            <!-- Exchanges stat -->
+            <div class="bg-dark-900 border border-gray-800 rounded-2xl p-6 fade-in" style="animation-delay:0.1s">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-8 h-8 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-comments text-purple-400 text-sm"></i>
+                    </div>
+                    <span id="exchanges-badge"
+                        class="text-[10px] font-bold text-gray-500 bg-gray-800 px-2 py-0.5 rounded-full">—</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-1">Total Exchanges</p>
+                <p id="exchanges-count" class="text-2xl font-bold text-white">—</p>
+                <p class="text-[10px] text-gray-600 mt-2">interview turns</p>
+            </div>
+
+            <!-- Duration stat -->
+            <div class="bg-dark-900 border border-gray-800 rounded-2xl p-6 fade-in" style="animation-delay:0.2s">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-8 h-8 bg-green-500/10 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-clock text-green-400 text-sm"></i>
+                    </div>
+                    <span
+                        class="text-[10px] font-bold text-green-400 bg-green-900/20 px-2 py-0.5 rounded-full">Session</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-1">Duration</p>
+                <p id="duration-display" class="text-2xl font-bold text-white">—</p>
+                <p class="text-[10px] text-gray-600 mt-2">total session time</p>
+            </div>
+
+            <!-- Role stat -->
+            <div class="bg-dark-900 border border-gray-800 rounded-2xl p-6 fade-in" style="animation-delay:0.3s">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-8 h-8 bg-orange-500/10 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-briefcase text-orange-400 text-sm"></i>
+                    </div>
+                    <span id="level-badge"
+                        class="text-[10px] font-bold text-orange-400 bg-orange-900/20 px-2 py-0.5 rounded-full">—</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-1">Role</p>
+                <p id="role-display" class="text-lg font-bold text-white leading-tight">—</p>
+                <p class="text-[10px] text-gray-600 mt-2">position practiced</p>
+            </div>
+        </div>
+
+        <!-- Middle: Q&A Breakdown + Sidebar -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Q&A Breakdown (2/3) -->
+            <div class="lg:col-span-2 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fas fa-list-ul text-brand-400"></i>
+                        Answer Breakdown
+                    </h2>
+                    <span id="qa-count" class="text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded-full">—
+                        responses</span>
+                </div>
+
+                <div id="qa-container" class="space-y-4">
+                    <!-- Q&A cards rendered by JS -->
+                </div>
+
+                <!-- Full Transcript Accordion -->
+                <div class="bg-dark-900 border border-gray-800 rounded-2xl overflow-hidden">
+                    <button onclick="toggleTranscript()"
+                        class="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-white hover:bg-gray-800/30 transition-colors">
+                        <span class="flex items-center gap-2">
+                            <i class="fas fa-align-left text-brand-400"></i>
+                            Full Conversation Transcript
+                        </span>
+                        <i id="transcript-chevron"
+                            class="fas fa-chevron-down text-gray-500 text-xs transition-transform"></i>
+                    </button>
+                    <div id="transcript-body"
+                        class="hidden border-t border-gray-800 px-5 py-4 space-y-3 max-h-80 overflow-y-auto">
+                        <!-- rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar (1/3) -->
+            <div class="space-y-5">
+
+                <!-- Skill Scores -->
+                <div class="bg-dark-900 border border-gray-800 rounded-2xl p-5">
+                    <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4">Skill Breakdown</h3>
+                    <div id="skill-bars" class="space-y-3">
+                        <!-- rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Filler Words -->
+                <div class="bg-dark-900 border border-gray-800 rounded-2xl p-5">
+                    <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4">Filler Word Detection</h3>
+                    <div id="filler-bars" class="space-y-3">
+                        <!-- rendered by JS -->
+                    </div>
+                    <div id="filler-tip"
+                        class="mt-4 p-3 bg-gray-800/40 rounded-xl border border-gray-700 text-xs text-gray-400 leading-relaxed hidden">
+                        <i class="fas fa-lightbulb text-yellow-400 mr-1"></i>
+                        <span id="filler-tip-text"></span>
+                    </div>
+                </div>
+
+                <!-- Key Strengths + Areas to Improve -->
+                <div class="bg-dark-900 border border-gray-800 rounded-2xl p-5 space-y-4">
+                    <div>
+                        <h3
+                            class="text-xs font-bold text-green-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-check-circle"></i> Strengths
+                        </h3>
+                        <ul id="strengths-list" class="space-y-1.5 text-xs text-gray-400"></ul>
+                    </div>
+                    <div class="border-t border-gray-800 pt-4">
+                        <h3
+                            class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-arrow-up"></i> Areas to Improve
+                        </h3>
+                        <ul id="improve-list" class="space-y-1.5 text-xs text-gray-400"></ul>
+                    </div>
+                </div>
+
+                <!-- Next Steps CTA -->
+                <div class="bg-gradient-to-br from-brand-700/30 to-dark-900 border border-brand-600/20 rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-1">What's Next?</h3>
+                    <p class="text-xs text-gray-400 mb-4 leading-relaxed">Review your transcript, practice the areas
+                        flagged for improvement, then retry for a better score.</p>
+                    <div class="flex flex-col gap-2">
+                        <a href="/setup"
+                            class="block w-full text-center bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all">
+                            <i class="fas fa-rocket mr-1"></i> Practice Again
+                        </a>
+                        <a href="/dashboard"
+                            class="block w-full text-center bg-dark-950 hover:bg-gray-800 border border-gray-700 text-gray-300 text-xs font-medium py-2.5 rounded-xl transition-all">
+                            <i class="fas fa-th-large mr-1"></i> Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-white text-gray-800 border border-gray-200 shadow-xl rounded-xl px-5 py-3 text-sm font-medium transition-all duration-500 opacity-0 -translate-y-4 pointer-events-none max-w-xs">
+        <div id="toast-icon" class="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
+            <i id="toast-icon-i" class="fas fa-check text-xs text-white"></i>
+        </div>
+        <span id="toast-message">Done!</span>
+    </div>
+
+    <script>
+        // ─── Helpers ──────────────────────────────────────────────
+        function qs(sel) { return document.querySelector(sel); }
+        function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+        function showToast(msg, type) {
+            type = type || 'success';
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const iconI = document.getElementById('toast-icon-i');
+            document.getElementById('toast-message').textContent = msg;
+            icon.className = 'flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center ' + (type === 'success' ? 'bg-green-500' : 'bg-red-500');
+            iconI.className = 'fas ' + (type === 'success' ? 'fa-check' : 'fa-times') + ' text-xs text-white';
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // ─── Score Ring ───────────────────────────────────────────
+        function animateScore(target) {
+            const circumference = 339;
+            const offset = circumference - (circumference * (target / 100));
+            const ring = document.getElementById('score-ring');
+            if (ring) {
+                ring.style.setProperty('--target-offset', offset);
+                // Count-up
+                let current = 0;
+                const step = target / 60;
+                const interval = setInterval(() => {
+                    current = Math.min(current + step, target);
+                    setText('score-display', Math.round(current));
+                    if (current >= target) clearInterval(interval);
+                }, 16);
+                // Ring color
+                if (target >= 80) ring.style.stroke = '#22c55e';
+                else if (target >= 60) ring.style.stroke = '#f59e0b';
+                else if (target >= 40) ring.style.stroke = '#f97316';
+                else ring.style.stroke = '#ef4444';
+            }
+        }
+
+        function resultLabel(score) {
+            if (score >= 85) return { label: 'Strong Hire', cls: 'bg-green-900/30 text-green-400 border border-green-700/30' };
+            if (score >= 70) return { label: 'Hire', cls: 'bg-brand-900/30 text-brand-400 border border-brand-700/30' };
+            if (score >= 55) return { label: 'Good', cls: 'bg-yellow-900/30 text-yellow-400 border border-yellow-700/30' };
+            if (score >= 40) return { label: 'Needs Work', cls: 'bg-orange-900/30 text-orange-400 border border-orange-700/30' };
+            return { label: 'Keep Practicing', cls: 'bg-red-900/30 text-red-400 border border-red-700/30' };
+        }
+
+        // ─── Filler Word Analysis ─────────────────────────────────
+        const FILLERS = ['um', 'uh', 'like', 'you know', 'so', 'basically', 'literally', 'actually', 'right', 'okay'];
+        function detectFillers(transcript) {
+            const userText = transcript
+                .filter(t => t.role === 'user')
+                .map(t => t.content.toLowerCase())
+                .join(' ');
+            const counts = {};
+            FILLERS.forEach(f => {
+                const re = new RegExp('\\b' + f + '\\b', 'gi');
+                const found = (userText.match(re) || []).length;
+                if (found > 0) counts[f] = found;
+            });
+            return counts;
+        }
+
+        function highlightFillers(text) {
+            let out = text;
+            FILLERS.forEach(f => {
+                const re = new RegExp('\\b(' + f + ')\\b', 'gi');
+                out = out.replace(re, '<span class="filler">$1</span>');
+            });
+            return out;
+        }
+
+        // ─── Skill Scores ─────────────────────────────────────────
+        function computeSkillScores(transcript, role, score) {
+            const userTurns = transcript.filter(t => t.role === 'user');
+            const totalWords = userTurns.map(t => t.content.split(' ').length).reduce((a, b) => a + b, 0);
+            const avgWords = totalWords / Math.max(userTurns.length, 1);
+            const fCounts = detectFillers(transcript);
+            const totalFill = Object.values(fCounts).reduce((a, b) => a + b, 0);
+
+            // Heuristic scores from real data
+            const clarity = Math.min(100, Math.max(20, score + Math.round((avgWords > 20 ? 5 : -5) + (totalFill < 5 ? 5 : -5))));
+            const communication = Math.min(100, Math.max(20, score - 3 + Math.round(userTurns.length * 1.5)));
+            const technical = Math.min(100, Math.max(20, score + 2));
+            const confidence = Math.min(100, Math.max(20, score - (totalFill * 2)));
+            const structure = Math.min(100, Math.max(20, score - 5 + (avgWords > 30 ? 5 : 0)));
+
+            return [
+                { label: 'Technical Knowledge', score: technical, color: 'bg-brand-500' },
+                { label: 'Communication', score: communication, color: 'bg-purple-500' },
+                { label: 'Clarity', score: clarity, color: 'bg-green-500' },
+                { label: 'Confidence', score: confidence, color: 'bg-yellow-500' },
+                { label: 'Answer Structure', score: structure, color: 'bg-orange-500' },
+            ];
+        }
+
+        // ─── Q&A Pairs ────────────────────────────────────────────
+        function buildQAPairs(transcript) {
+            const pairs = [];
+            let pending = null;
+            transcript.forEach(t => {
+                if (t.role === 'system') return;
+                if (t.role === 'interviewer') {
+                    pending = t.content;
+                } else if (t.role === 'user' && pending) {
+                    pairs.push({ question: pending, answer: t.content });
+                    pending = null;
+                }
+            });
+            return pairs;
+        }
+
+        function aiInsight(answer, idx) {
+            const wordCount = answer.trim().split(/\s+/).length;
+            const hasStar = /situation|task|action|result/i.test(answer);
+            const hasExample = /example|when i|at my|in my|i have/i.test(answer);
+            const hasMetric = /\d+%|\d+ years|\d+ people|\d+ team/i.test(answer);
+
+            const positives = [];
+            const improvements = [];
+
+            if (wordCount > 40) positives.push('Well-developed response with good detail.');
+            else improvements.push('Your answer was brief. Try to elaborate with a concrete example.');
+
+            if (hasStar) positives.push('Good use of STAR structure — clear situation and action.');
+            else improvements.push('Structure your answer using STAR (Situation, Task, Action, Result).');
+
+            if (hasExample) positives.push('You used a real-world example, which is persuasive.');
+            else improvements.push('Include a specific personal example to make your answer memorable.');
+
+            if (hasMetric) positives.push('Great use of quantifiable metrics to back your claims.');
+
+            const insight = [...positives, ...improvements].slice(0, 2).join(' ');
+            return insight || 'Good effort. Consider expanding with specific examples and metrics.';
+        }
+
+        const QB_TAGS = ['Behavioral', 'Technical', 'System Design', 'Leadership', 'Communication'];
+        function tagForIndex(i) {
+            const tags = QB_TAGS;
+            const colors = [
+                'bg-brand-900/40 text-brand-400',
+                'bg-purple-900/40 text-purple-400',
+                'bg-green-900/40 text-green-400',
+                'bg-orange-900/40 text-orange-400',
+                'bg-yellow-900/40 text-yellow-400'
+            ];
+            return { label: tags[i % tags.length], cls: colors[i % colors.length] };
+        }
+
+        // ─── Strengths & Improvements ─────────────────────────────
+        function buildFeedbackPoints(skillScores, fillerCounts, transcript) {
+            const userTurns = transcript.filter(t => t.role === 'user').length;
+            const strengths = [];
+            const improve = [];
+
+            const sorted = [...skillScores].sort((a, b) => b.score - a.score);
+            if (sorted[0].score >= 70) strengths.push('Strong ' + sorted[0].label.toLowerCase());
+            if (sorted[1].score >= 65) strengths.push('Solid ' + sorted[1].label.toLowerCase());
+            if (userTurns >= 3) strengths.push('Actively engaged throughout the interview');
+
+            const weak = [...skillScores].sort((a, b) => a.score - b.score);
+            if (weak[0].score < 70) improve.push('Improve ' + weak[0].label.toLowerCase() + ' in responses');
+            if (weak[1].score < 65) improve.push('Work on ' + weak[1].label.toLowerCase());
+            const totalFill = Object.values(fillerCounts).reduce((a, b) => a + b, 0);
+            if (totalFill > 5) improve.push('Reduce filler words (' + totalFill + ' detected)');
+            if (userTurns < 3) improve.push('Try to give longer, more detailed answers');
+
+            return { strengths, improve };
+        }
+
+        // ─── Transcript Toggle ────────────────────────────────────
+        function toggleTranscript() {
+            const body = document.getElementById('transcript-body');
+            const icon = document.getElementById('transcript-chevron');
+            body.classList.toggle('hidden');
+            icon.style.transform = body.classList.contains('hidden') ? '' : 'rotate(180deg)';
+        }
+
+        // ─── Retry & Export ───────────────────────────────────────
+        function retryInterview() {
+            window.location.href = '/setup';
+        }
+        function exportPDF() {
+            showToast('Opening print dialog for PDF export...', 'success');
+            setTimeout(() => window.print(), 800);
+        }
+
+        // ─── Main Render ──────────────────────────────────────────
+        async function renderFeedback() {
+            const loading = document.getElementById('loading-state');
+            const empty = document.getElementById('empty-state');
+            const main = document.getElementById('main-content');
+
+            // Try localStorage first
+            let data = null;
+            try {
+                const raw = localStorage.getItem('interviewResults');
+                if (raw) data = JSON.parse(raw);
+            } catch (e) { }
+
+            // Also try to fetch most recent from API
+            if (!data || !data.transcript || data.transcript.length === 0) {
+                const token = localStorage.getItem('access_token');
+                if (token) {
+                    try {
+                        const res = await fetch('/api/interview/history', {
+                            headers: { 'Authorization': 'Bearer ' + token }
+                        });
+                        if (res.ok) {
+                            const { interviews } = await res.json();
+                            if (interviews && interviews.length > 0) {
+                                const latest = interviews[0];
+                                data = {
+                                    role: latest.role || 'Software Engineer',
+                                    experience: 'Mid-Level',
+                                    transcript: latest.transcript || [],
+                                    score: latest.score || 65,
+                                    duration: 0,
+                                    date: latest.created_at || new Date().toISOString()
+                                };
+                            }
+                        }
+                    } catch (e) { }
+                }
+            }
+
+            loading.classList.add('hidden');
+
+            if (!data) {
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            main.classList.remove('hidden');
+            main.classList.add('flex', 'flex-col');
+
+            // — Header
+            const role = data.role || 'Software Engineer';
+            const date = data.date ? new Date(data.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Today';
+            setText('header-role', role + ' · Feedback Report');
+            setText('header-date', 'Mock Interview · ' + date);
+
+            // — Score
+            const score = data.score || 65;
+            setTimeout(() => animateScore(score), 100);
+            const rl = resultLabel(score);
+            const badge = document.getElementById('result-badge');
+            if (badge) { badge.textContent = rl.label; badge.className = 'px-3 py-1 rounded-full text-xs font-bold ' + rl.cls; }
+
+            // — Stat cards
+            const transcript = data.transcript || [];
+            const userTurns = transcript.filter(t => t.role === 'user').length;
+            const aiTurns = transcript.filter(t => t.role === 'interviewer').length;
+            const totalExch = userTurns + aiTurns;
+            setText('exchanges-count', totalExch);
+            setText('exchanges-badge', userTurns + ' your turns');
+
+            const dur = data.duration || 0;
+            if (dur > 0) {
+                const m = Math.floor(dur / 60);
+                const s = dur % 60;
+                setText('duration-display', m + 'm ' + s + 's');
+            } else {
+                setText('duration-display', '—');
+            }
+
+            setText('role-display', role);
+            setText('level-badge', data.experience || 'Mid-Level');
+
+            // — Skill bars
+            const skillScores = computeSkillScores(transcript, role, score);
+            const skillEl = document.getElementById('skill-bars');
+            if (skillEl) {
+                skillEl.innerHTML = skillScores.map(s => `
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-gray-400">${s.label}</span>
+                            <span class="text-xs font-bold text-white">${s.score}</span>
+                        </div>
+                        <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                            <div class="${s.color} h-full rounded-full skill-bar-fill" style="width:0%" data-target="${s.score}%"></div>
+                        </div>
+                    </div>`).join('');
+                // Animate bars after short delay
+                setTimeout(() => {
+                    skillEl.querySelectorAll('.skill-bar-fill').forEach(b => {
+                        b.style.width = b.dataset.target;
+                    });
+                }, 400);
+            }
+
+            // — Filler Words
+            const fillerCounts = detectFillers(transcript);
+            const fillerEl = document.getElementById('filler-bars');
+            const fillerKeys = Object.entries(fillerCounts).sort((a, b) => b[1] - a[1]);
+            const maxFill = fillerKeys.length > 0 ? fillerKeys[0][1] : 1;
+            if (fillerEl) {
+                if (fillerKeys.length === 0) {
+                    fillerEl.innerHTML = '<p class="text-xs text-green-400"><i class="fas fa-check-circle mr-1"></i>No filler words detected. Excellent!</p>';
+                } else {
+                    fillerEl.innerHTML = fillerKeys.slice(0, 5).map(([word, count]) => {
+                        const pct = Math.round((count / maxFill) * 100);
+                        const color = count > 5 ? 'bg-red-500' : count > 2 ? 'bg-yellow-500' : 'bg-orange-400';
+                        return `<div class="flex items-center gap-2 text-xs">
+                            <span class="text-white font-medium w-14 capitalize">"${word}"</span>
+                            <div class="flex-1 bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                                <div class="${color} h-full rounded-full skill-bar-fill" style="width:0%" data-target="${pct}%"></div>
+                            </div>
+                            <span class="text-white font-bold w-5 text-right">${count}</span>
+                        </div>`;
+                    }).join('');
+                    // Animate
+                    setTimeout(() => {
+                        fillerEl.querySelectorAll('.skill-bar-fill').forEach(b => {
+                            b.style.width = b.dataset.target;
+                        });
+                    }, 600);
+                    const totalFills = Object.values(fillerCounts).reduce((a, b) => a + b, 0);
+                    const tipEl = document.getElementById('filler-tip');
+                    const tipText = document.getElementById('filler-tip-text');
+                    if (tipEl && tipText) {
+                        tipEl.classList.remove('hidden');
+                        tipText.textContent = totalFills > 10
+                            ? 'High filler word count (' + totalFills + '). Practice pausing instead of filling silence.'
+                            : 'You used ' + totalFills + ' filler words. A few pauses can make you sound more confident.';
+                    }
+                }
+            }
+
+            // — Strengths & Improvements
+            const { strengths, improve } = buildFeedbackPoints(skillScores, fillerCounts, transcript);
+            const strEl = document.getElementById('strengths-list');
+            const impEl = document.getElementById('improve-list');
+            if (strEl) strEl.innerHTML = strengths.map(s => `<li class="flex items-start gap-1.5"><i class="fas fa-check text-green-500 mt-0.5 text-[9px]"></i>${s}</li>`).join('') || '<li class="text-gray-600">Complete an interview for insights.</li>';
+            if (impEl) impEl.innerHTML = improve.map(s => `<li class="flex items-start gap-1.5"><i class="fas fa-arrow-up text-orange-400 mt-0.5 text-[9px]"></i>${s}</li>`).join('') || '<li class="text-gray-600">None identified.</li>';
+
+            // — Q&A Pairs
+            const pairs = buildQAPairs(transcript);
+            const qaEl = document.getElementById('qa-container');
+            setText('qa-count', pairs.length + ' response' + (pairs.length !== 1 ? 's' : ''));
+            if (qaEl) {
+                if (pairs.length === 0) {
+                    qaEl.innerHTML = `<div class="bg-dark-900 border border-gray-800 rounded-2xl p-6 text-center">
+                        <i class="fas fa-comment-slash text-gray-600 text-2xl mb-2"></i>
+                        <p class="text-sm text-gray-500">No answer pairs found. Make sure you spoke during the interview.</p>
+                    </div>`;
+                } else {
+                    qaEl.innerHTML = pairs.map((pair, i) => {
+                        const tag = tagForIndex(i);
+                        const insight = aiInsight(pair.answer, i);
+                        const hiAnswer = highlightFillers(escapeHtml(pair.answer));
+                        return `<div class="qa-card bg-dark-900 border border-gray-800 rounded-2xl overflow-hidden fade-in" style="animation-delay:${i * 0.08}s">
+                            <div class="px-5 py-4 border-b border-gray-800/60 bg-gray-800/20">
+                                <div class="flex items-start justify-between gap-3">
+                                    <p class="text-sm font-semibold text-white leading-snug">${escapeHtml(pair.question)}</p>
+                                    <span class="text-[9px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider flex-shrink-0 ${tag.cls}">${tag.label}</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-800/60">
+                                <div class="p-5">
+                                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                        <i class="fas fa-user"></i> Your Response
+                                    </p>
+                                    <p class="text-sm text-gray-300 leading-relaxed italic">"${hiAnswer}"</p>
+                                    <div class="mt-3 flex items-center gap-3 text-[10px] text-gray-600">
+                                        <span>${pair.answer.trim().split(/\s+/).length} words</span>
+                                    </div>
+                                </div>
+                                <div class="p-5 bg-brand-600/5">
+                                    <p class="text-[10px] font-bold text-brand-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                        <i class="fas fa-robot"></i> AI Insight
+                                    </p>
+                                    <p class="text-sm text-gray-400 leading-relaxed">${insight}</p>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            // — Full Transcript
+            const transEl = document.getElementById('transcript-body');
+            if (transEl && transcript.length > 0) {
+                transEl.innerHTML = transcript.filter(t => t.role !== 'system').map(t => {
+                    const isAI = t.role === 'interviewer';
+                    return `<div class="flex flex-col gap-0.5 ${isAI ? '' : 'items-end'}">
+                        <span class="text-[9px] font-bold uppercase tracking-wider ${isAI ? 'text-brand-400' : 'text-gray-500'}">${isAI ? 'AI Interviewer' : 'You'}</span>
+                        <div class="max-w-[85%] px-3 py-2 rounded-xl text-xs leading-relaxed ${isAI ? 'bg-gray-800/60 text-gray-300 rounded-tl-none' : 'bg-brand-600/15 text-gray-300 rounded-tr-none'}">${escapeHtml(t.content)}</div>
+                    </div>`;
+                }).join('');
+            }
+
+            // — Tab count update
+            setText('qa-count', pairs.length + ' response' + (pairs.length !== 1 ? 's' : ''));
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const d = document.createElement('div');
+            d.appendChild(document.createTextNode(text));
+            return d.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', renderFeedback);
+    </script>
+</body>
+
+</html>

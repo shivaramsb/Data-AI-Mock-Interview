@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - InterviewAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        dark: { 800: '#1f2937', 900: '#111827', 950: '#030712' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pro-card {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .glow {
+            box-shadow: 0 0 60px rgba(59, 130, 246, 0.15);
+        }
+
+        .toggle-bg {
+            background: #1f2937;
+        }
+
+        .toggle-bg input:checked~span {
+            transform: translateX(100%);
+            background: #3b82f6;
+        }
+    </style>
+</head>
+
+<body class="bg-dark-950 text-white antialiased">
+
+    <!-- Nav -->
+    <nav class="fixed w-full z-50 top-0 border-b border-gray-800 bg-dark-950/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+            <a href="/" class="flex items-center space-x-2">
+                <div class="bg-brand-600 w-8 h-8 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-microphone-lines text-white"></i>
+                </div>
+                <span class="text-xl font-bold">InterviewAI</span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <a href="/stories" class="text-gray-400 hover:text-white text-sm transition-colors">Success Stories</a>
+                <a href="/login" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Log In</a>
+                <a href="/signup"
+                    class="bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-4 py-2 rounded-lg transition-all">Start
+                    Free</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pt-36 pb-20 text-center px-4">
+        <div
+            class="inline-flex items-center bg-brand-500/10 border border-brand-500/30 rounded-full px-4 py-1.5 text-brand-400 text-xs font-semibold mb-6">
+            <i class="fas fa-bolt mr-2"></i> Simple, Transparent Pricing
+        </div>
+        <h1 class="text-5xl md:text-6xl font-extrabold mb-6">
+            Invest in your <span class="gradient-text">dream career</span>
+        </h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto mb-10">
+            Start free. Upgrade when you're ready. No hidden fees, no long-term contracts.
+            Cancel anytime.
+        </p>
+
+        <!-- Billing Toggle -->
+        <div class="flex items-center justify-center space-x-3 mb-14">
+            <span class="text-gray-400 text-sm font-medium">Monthly</span>
+            <label class="relative inline-block w-12 h-6 cursor-pointer">
+                <input type="checkbox" id="billing-toggle" class="sr-only peer" onchange="toggleBilling()">
+                <div class="w-12 h-6 bg-gray-700 peer-checked:bg-brand-600 rounded-full transition-colors duration-300">
+                </div>
+                <div
+                    class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-300 peer-checked:translate-x-6">
+                </div>
+            </label>
+            <span class="text-gray-400 text-sm font-medium">Yearly <span
+                    class="bg-green-500/20 text-green-400 text-xs font-bold px-2 py-0.5 rounded-full ml-1">Save
+                    40%</span></span>
+        </div>
+    </section>
+
+    <!-- Pricing Cards -->
+    <section class="pb-24 px-4">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Free -->
+            <div class="bg-dark-900 border border-gray-800 rounded-2xl p-8 flex flex-col">
+                <div class="mb-6">
+                    <div class="w-10 h-10 bg-gray-800 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-seedling text-gray-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-1">Free</h3>
+                    <p class="text-gray-500 text-sm">For curious job seekers</p>
+                </div>
+                <div class="mb-6">
+                    <span class="text-5xl font-extrabold text-white">$0</span>
+                    <span class="text-gray-500 text-sm ml-1">/ forever</span>
+                </div>
+                <ul class="space-y-3 mb-8 flex-1">
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-green-500 mt-0.5 mr-3 flex-shrink-0"></i>3 AI mock interviews/month
+                    </li>
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-green-500 mt-0.5 mr-3 flex-shrink-0"></i>Basic feedback report</li>
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-green-500 mt-0.5 mr-3 flex-shrink-0"></i>50 question bank access
+                    </li>
+                    <li class="flex items-start text-sm text-gray-400"><i
+                            class="fas fa-times text-gray-600 mt-0.5 mr-3 flex-shrink-0"></i><span
+                            class="text-gray-500">Advanced analytics</span></li>
+                    <li class="flex items-start text-sm text-gray-400"><i
+                            class="fas fa-times text-gray-600 mt-0.5 mr-3 flex-shrink-0"></i><span
+                            class="text-gray-500">Resume review</span></li>
+                    <li class="flex items-start text-sm text-gray-400"><i
+                            class="fas fa-times text-gray-600 mt-0.5 mr-3 flex-shrink-0"></i><span
+                            class="text-gray-500">Priority support</span></li>
+                </ul>
+                <a href="/signup"
+                    class="w-full text-center py-3 rounded-xl border border-gray-700 text-gray-300 hover:text-white hover:border-gray-500 font-semibold text-sm transition-all">Get
+                    Started Free</a>
+            </div>
+
+            <!-- Pro (Featured) -->
+            <div class="pro-card rounded-2xl p-8 flex flex-col relative glow">
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                    <span
+                        class="bg-gradient-to-r from-brand-600 to-purple-600 text-white text-[10px] font-bold px-4 py-1 rounded-full uppercase tracking-wider">Most
+                        Popular</span>
+                </div>
+                <div class="mb-6">
+                    <div class="w-10 h-10 bg-brand-600/20 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-rocket text-brand-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-1">Pro</h3>
+                    <p class="text-gray-400 text-sm">For serious candidates</p>
+                </div>
+                <div class="mb-6">
+                    <span id="pro-price" class="text-5xl font-extrabold text-white">$19</span>
+                    <span id="pro-period" class="text-gray-400 text-sm ml-1">/ month</span>
+                    <p id="pro-note" class="text-xs text-gray-500 mt-1 hidden">Billed as $137/year</p>
+                </div>
+                <ul class="space-y-3 mb-8 flex-1">
+                    <li class="flex items-start text-sm text-gray-200"><i
+                            class="fas fa-check text-brand-400 mt-0.5 mr-3 flex-shrink-0"></i>Unlimited AI mock
+                        interviews</li>
+                    <li class="flex items-start text-sm text-gray-200"><i
+                            class="fas fa-check text-brand-400 mt-0.5 mr-3 flex-shrink-0"></i>Deep feedback & analytics
+                    </li>
+                    <li class="flex items-start text-sm text-gray-200"><i
+                            class="fas fa-check text-brand-400 mt-0.5 mr-3 flex-shrink-0"></i>Full question bank
+                        (2,000+)</li>
+                    <li class="flex items-start text-sm text-gray-200"><i
+                            class="fas fa-check text-brand-400 mt-0.5 mr-3 flex-shrink-0"></i>AI resume review</li>
+                    <li class="flex items-start text-sm text-gray-200"><i
+                            class="fas fa-check text-brand-400 mt-0.5 mr-3 flex-shrink-0"></i>Role-specific prep paths
+                    </li>
+                    <li class="flex items-start text-sm text-gray-400"><i
+                            class="fas fa-times text-gray-600 mt-0.5 mr-3 flex-shrink-0"></i><span
+                            class="text-gray-500">Dedicated career coach</span></li>
+                </ul>
+                <a href="/signup"
+                    class="w-full text-center py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-all shadow-lg shadow-brand-500/25">Start
+                    Pro Trial — Free 7 Days</a>
+            </div>
+
+            <!-- Enterprise -->
+            <div class="bg-dark-900 border border-gray-800 rounded-2xl p-8 flex flex-col">
+                <div class="mb-6">
+                    <div class="w-10 h-10 bg-purple-500/20 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-building text-purple-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-1">Enterprise</h3>
+                    <p class="text-gray-500 text-sm">For teams & bootcamps</p>
+                </div>
+                <div class="mb-6">
+                    <span class="text-5xl font-extrabold text-white">Custom</span>
+                </div>
+                <ul class="space-y-3 mb-8 flex-1">
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-purple-400 mt-0.5 mr-3 flex-shrink-0"></i>Everything in Pro</li>
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-purple-400 mt-0.5 mr-3 flex-shrink-0"></i>Dedicated career coach
+                    </li>
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-purple-400 mt-0.5 mr-3 flex-shrink-0"></i>Team analytics dashboard
+                    </li>
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-purple-400 mt-0.5 mr-3 flex-shrink-0"></i>SSO & custom integrations
+                    </li>
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-purple-400 mt-0.5 mr-3 flex-shrink-0"></i>SLA & priority support
+                    </li>
+                    <li class="flex items-start text-sm text-gray-300"><i
+                            class="fas fa-check text-purple-400 mt-0.5 mr-3 flex-shrink-0"></i>White-label option</li>
+                </ul>
+                <a href="mailto:enterprise@interviewai.com"
+                    class="w-full text-center py-3 rounded-xl border border-purple-500/40 text-purple-400 hover:bg-purple-500/10 font-semibold text-sm transition-all">Contact
+                    Sales</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Comparison -->
+    <section class="py-20 px-4 border-t border-gray-800">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-12">Compare all features</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-800">
+                            <th class="text-left py-4 text-gray-400 font-semibold w-1/2">Feature</th>
+                            <th class="text-center py-4 text-gray-400 font-semibold">Free</th>
+                            <th class="text-center py-4 text-brand-400 font-bold">Pro</th>
+                            <th class="text-center py-4 text-purple-400 font-semibold">Enterprise</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800/60">
+                        <tr>
+                            <td class="py-4 text-gray-300">Mock Interviews / month</td>
+                            <td class="text-center text-gray-400">3</td>
+                            <td class="text-center text-white font-semibold">Unlimited</td>
+                            <td class="text-center text-white font-semibold">Unlimited</td>
+                        </tr>
+                        <tr class="bg-gray-900/30">
+                            <td class="py-4 text-gray-300">Question Bank Access</td>
+                            <td class="text-center text-gray-400">50</td>
+                            <td class="text-center text-white font-semibold">2,000+</td>
+                            <td class="text-center text-white font-semibold">2,000+</td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 text-gray-300">AI Feedback Report</td>
+                            <td class="text-center"><i class="fas fa-check text-green-500"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-brand-400"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-purple-400"></i></td>
+                        </tr>
+                        <tr class="bg-gray-900/30">
+                            <td class="py-4 text-gray-300">Advanced Analytics</td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-brand-400"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-purple-400"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 text-gray-300">AI Resume Review</td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-brand-400"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-purple-400"></i></td>
+                        </tr>
+                        <tr class="bg-gray-900/30">
+                            <td class="py-4 text-gray-300">Role-specific Paths</td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-brand-400"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-purple-400"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 text-gray-300">Dedicated Coach</td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-purple-400"></i></td>
+                        </tr>
+                        <tr class="bg-gray-900/30">
+                            <td class="py-4 text-gray-300">Team Dashboard</td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-purple-400"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 text-gray-300">Priority Support</td>
+                            <td class="text-center"><i class="fas fa-times text-gray-600"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-brand-400"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-purple-400"></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-20 px-4 border-t border-gray-800">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-12">Frequently asked questions</h2>
+            <div class="space-y-4">
+                <details class="bg-dark-900 border border-gray-800 rounded-xl p-6 group cursor-pointer">
+                    <summary class="flex justify-between items-center font-semibold text-white list-none">
+                        Can I cancel anytime?
+                        <i class="fas fa-chevron-down text-gray-500 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <p class="mt-4 text-gray-400 text-sm leading-relaxed">Yes, absolutely. You can cancel your
+                        subscription at any time from your account settings. You'll retain access until the end of your
+                        billing period.</p>
+                </details>
+                <details class="bg-dark-900 border border-gray-800 rounded-xl p-6 group cursor-pointer">
+                    <summary class="flex justify-between items-center font-semibold text-white list-none">
+                        Is there a student discount?
+                        <i class="fas fa-chevron-down text-gray-500 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <p class="mt-4 text-gray-400 text-sm leading-relaxed">Yes! We offer 50% off for verified students.
+                        Contact us with your student email or university ID to claim the discount.</p>
+                </details>
+                <details class="bg-dark-900 border border-gray-800 rounded-xl p-6 group cursor-pointer">
+                    <summary class="flex justify-between items-center font-semibold text-white list-none">
+                        What happens after the free trial?
+                        <i class="fas fa-chevron-down text-gray-500 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <p class="mt-4 text-gray-400 text-sm leading-relaxed">After 7 days, you'll automatically be moved to
+                        the Free plan unless you add a payment method. No surprise charges — ever.</p>
+                </details>
+                <details class="bg-dark-900 border border-gray-800 rounded-xl p-6 group cursor-pointer">
+                    <summary class="flex justify-between items-center font-semibold text-white list-none">
+                        Which payment methods do you accept?
+                        <i class="fas fa-chevron-down text-gray-500 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <p class="mt-4 text-gray-400 text-sm leading-relaxed">We accept all major credit cards (Visa,
+                        Mastercard, Amex), PayPal, and bank transfers for Enterprise plans.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-20 px-4">
+        <div
+            class="max-w-3xl mx-auto text-center bg-gradient-to-br from-brand-600/20 to-purple-600/10 border border-brand-500/20 rounded-3xl p-16">
+            <h2 class="text-4xl font-extrabold mb-4">Ready to ace your next interview?</h2>
+            <p class="text-gray-400 mb-8">Join 50,000+ professionals who landed their dream job with InterviewAI.</p>
+            <a href="/signup"
+                class="inline-block bg-brand-600 hover:bg-brand-700 text-white font-bold px-10 py-4 rounded-xl transition-all shadow-lg shadow-brand-500/30 text-lg">Start
+                for Free Today</a>
+            <p class="text-xs text-gray-600 mt-4">No credit card required</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 py-8 text-center text-gray-500 text-sm">
+        <p>&copy; 2026 InterviewAI. All rights reserved.</p>
+        <div class="flex justify-center space-x-4 mt-3">
+            <a href="/privacy" class="hover:text-white transition-colors">Privacy</a>
+            <a href="/terms" class="hover:text-white transition-colors">Terms</a>
+            <a href="/help" class="hover:text-white transition-colors">Help</a>
+        </div>
+    </footer>
+
+    <script>
+        function toggleBilling() {
+            const isYearly = document.getElementById('billing-toggle').checked;
+            const price = document.getElementById('pro-price');
+            const period = document.getElementById('pro-period');
+            const note = document.getElementById('pro-note');
+            if (isYearly) {
+                price.textContent = '$11';
+                period.textContent = '/ month';
+                note.textContent = 'Billed as $137/year';
+                note.classList.remove('hidden');
+            } else {
+                price.textContent = '$19';
+                period.textContent = '/ month';
+                note.classList.add('hidden');
+            }
+        }
+    </script>
+
+</body>
+
+</html>

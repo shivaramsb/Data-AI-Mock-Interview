@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - DataAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#3b82f6', // Blue
+                            600: '#2563eb',
+                        },
+                        dark: {
+                            800: '#1f2937', // Sidebar/Card bg
+                            900: '#111827', // Main bg
+                            950: '#030712', // Darker
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Conic Gradient for Readiness Score */
+        .readiness-ring {
+            background: conic-gradient(#3b82f6 75%, #374151 75%);
+            border-radius: 50%;
+        }
+
+        /* Custom Scrollbar for dashboard if needed */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+
+<body class="bg-dark-900 text-gray-100 antialiased h-screen flex overflow-hidden">
+    <script>
+        if (!localStorage.getItem('access_token')) {
+            window.location.href = '/login';
+        }
+    </script>
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-dark-950 border-r border-gray-800 flex flex-col flex-shrink-0">
+        <div class="p-6 flex items-center space-x-3">
+            <div class="bg-brand-600 w-8 h-8 rounded-lg flex items-center justify-center">
+                <i class="fas fa-microphone-lines text-white"></i>
+            </div>
+            <span class="text-xl font-bold text-white">DataAI</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <a href="/dashboard"
+                class="flex items-center space-x-3 px-4 py-3 bg-brand-600/10 text-brand-500 rounded-lg">
+                <i class="fas fa-border-all w-5 text-center"></i>
+                <span class="font-medium">Dashboard</span>
+            </a>
+            <a href="/setup"
+                class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-play-circle w-5 text-center"></i>
+                <span class="font-medium">Practice</span>
+            </a>
+            <a href="/feedback"
+                class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-comment-dots w-5 text-center"></i>
+                <span class="font-medium">Feedback</span>
+            </a>
+            <a href="/questions"
+                class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-database w-5 text-center"></i>
+                <span class="font-medium">Question Bank</span>
+            </a>
+        </nav>
+
+        <div class="px-4 mt-8">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 px-2">Settings</h3>
+            <a href="#"
+                class="flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                <i class="fas fa-cog w-5 text-center"></i>
+                <span class="font-medium">Preferences</span>
+            </a>
+        </div>
+
+        <div class="p-4 mt-auto border-t border-gray-800">
+            <div class="flex items-center space-x-3 mb-3">
+                <button onclick="openProfile()"
+                    class="w-8 h-8 rounded-full border-2 border-gray-700 overflow-hidden hover:border-brand-500 transition-colors focus:outline-none flex-shrink-0">
+                    <div id="sidebar-avatar"
+                        class="w-full h-full flex items-center justify-center bg-brand-600 text-white text-xs font-bold">
+                        A</div>
+                </button>
+                <div class="flex-1 min-w-0">
+                    <p id="sidebar-name" class="text-sm font-medium text-white truncate">Loading...</p>
+                    <p class="text-xs text-brand-500 truncate">Pro Member</p>
+                </div>
+                <button onclick="handleLogout()" title="Log Out"
+                    class="text-gray-500 hover:text-red-400 transition-colors">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+        <!-- Top Header -->
+        <header class="h-16 border-b border-gray-800 bg-dark-900 flex items-center justify-between px-8 flex-shrink-0">
+            <h2 class="text-xl font-bold text-white">Overview</h2>
+
+            <div class="flex items-center space-x-6">
+                <div class="relative hidden md:block">
+                    <i
+                        class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm"></i>
+                    <input type="text" placeholder="Search sessions..."
+                        class="bg-gray-800 text-sm text-white pl-10 pr-4 py-2 rounded-lg border-none focus:ring-1 focus:ring-brand-500 w-64 placeholder-gray-500">
+                </div>
+
+                <button class="relative text-gray-400 hover:text-white">
+                    <i class="fas fa-bell"></i>
+                    <span
+                        class="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-gray-900 bg-red-500"></span>
+                </button>
+
+                <button onclick="handleLogout()"
+                    class="text-gray-400 hover:text-white text-sm font-medium transition-colors" title="Log Out">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+
+                <button onclick="openProfile()" title="Edit Profile"
+                    class="w-8 h-8 rounded-full border-2 border-gray-700 overflow-hidden cursor-pointer hover:border-brand-500 transition-colors focus:outline-none">
+                    <div id="header-avatar"
+                        class="w-full h-full flex items-center justify-center bg-brand-600 text-white text-xs font-bold">
+                        A</div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-8">
+
+            <!-- Welcome Section -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8">
+                <div>
+                    <h1 id="welcome-name" class="text-3xl font-bold text-white mb-1">Welcome back! 👋</h1>
+                    <p id="welcome-subtitle" class="text-gray-400">Loading your stats...</p>
+                </div>
+                <a href="/setup"
+                    class="mt-4 md:mt-0 bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-lg font-medium shadow-lg shadow-brand-500/20 transition-colors flex items-center">
+                    <i class="fas fa-plus-circle mr-2"></i> New Practice Session
+                </a>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 flex flex-col justify-between">
+                    <div class="w-10 h-10 bg-brand-600/20 rounded-lg flex items-center justify-center mb-3">
+                        <i class="fas fa-layer-group text-brand-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Total Sessions</p>
+                        <p id="stat-total" class="text-3xl font-bold text-white">—</p>
+                    </div>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 flex flex-col justify-between">
+                    <div class="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center mb-3">
+                        <i class="fas fa-chart-line text-green-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Avg. Score</p>
+                        <p id="stat-avg" class="text-3xl font-bold text-white">—</p>
+                    </div>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 flex flex-col justify-between">
+                    <div class="w-10 h-10 bg-yellow-500/10 rounded-lg flex items-center justify-center mb-3">
+                        <i class="fas fa-trophy text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Best Score</p>
+                        <p id="stat-best" class="text-3xl font-bold text-white">—</p>
+                    </div>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 flex flex-col justify-between">
+                    <div class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center mb-3">
+                        <i class="fas fa-fire text-purple-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">This Week</p>
+                        <p id="stat-week" class="text-3xl font-bold text-white">—</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Bar Chart -->
+            <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 mb-10">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-bold text-white">Practice Activity (Last 7 Days)</h3>
+                    <span id="chart-total-label" class="text-xs text-gray-500">Loading...</span>
+                </div>
+                <div id="bar-chart" class="h-40 flex items-end space-x-3 justify-between px-2">
+                    <!-- JS rendered -->
+                </div>
+            </div>
+
+            <!-- Recommended for You -->
+            <div class="mb-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-white">Recommended for You</h3>
+                    <a href="#" class="text-sm text-brand-500 hover:text-brand-400 font-medium">View all roles</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Card 1 -->
+                    <div
+                        class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-gray-600 transition-colors group cursor-pointer">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-brand-900/50 p-3 rounded-lg text-brand-400">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <span
+                                class="text-[10px] font-bold bg-gray-700 text-gray-300 px-2 py-1 rounded uppercase tracking-wide">Intermediate</span>
+                        </div>
+                        <h4 class="text-white font-bold text-lg mb-2 group-hover:text-brand-400 transition-colors">
+                            Senior Frontend Engineer</h4>
+                        <p class="text-sm text-gray-400 mb-6 line-clamp-2">Focus on React architecture, performance
+                            optimization, and system design patterns for large-scale apps.</p>
+
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-700">
+                            <div class="flex items-center text-xs text-gray-400">
+                                <i class="far fa-clock mr-1"></i> 45 mins
+                            </div>
+                            <div
+                                class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 group-hover:bg-brand-600 group-hover:text-white transition-all">
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div
+                        class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-gray-600 transition-colors group cursor-pointer">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-purple-900/50 p-3 rounded-lg text-purple-400">
+                                <i class="fas fa-bezier-curve"></i>
+                            </div>
+                            <span
+                                class="text-[10px] font-bold bg-gray-700 text-gray-300 px-2 py-1 rounded uppercase tracking-wide">Advanced</span>
+                        </div>
+                        <h4 class="text-white font-bold text-lg mb-2 group-hover:text-purple-400 transition-colors">
+                            Product Manager (FAANG)</h4>
+                        <p class="text-sm text-gray-400 mb-6 line-clamp-2">Analytical deep-dive, product execution, and
+                            behavioral strategy for top-tier tech companies.</p>
+
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-700">
+                            <div class="flex items-center text-xs text-gray-400">
+                                <i class="far fa-clock mr-1"></i> 60 mins
+                            </div>
+                            <div
+                                class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 group-hover:bg-purple-600 group-hover:text-white transition-all">
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div
+                        class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-gray-600 transition-colors group cursor-pointer">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-orange-900/50 p-3 rounded-lg text-orange-400">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <span
+                                class="text-[10px] font-bold bg-gray-700 text-gray-300 px-2 py-1 rounded uppercase tracking-wide">Expert</span>
+                        </div>
+                        <h4 class="text-white font-bold text-lg mb-2 group-hover:text-orange-400 transition-colors">
+                            System Design Architect</h4>
+                        <p class="text-sm text-gray-400 mb-6 line-clamp-2">Scalability challenges, database sharding,
+                            and high-availability design scenarios.</p>
+
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-700">
+                            <div class="flex items-center text-xs text-gray-400">
+                                <i class="far fa-clock mr-1"></i> 50 mins
+                            </div>
+                            <div
+                                class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all">
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-white">Recent Sessions</h3>
+                    <span id="history-count" class="text-xs text-gray-500"></span>
+                </div>
+                <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="border-b border-gray-700 text-xs text-gray-500 uppercase tracking-wider bg-gray-800/50">
+                                <th class="px-6 py-4 font-semibold">Session</th>
+                                <th class="px-6 py-4 font-semibold">Date</th>
+                                <th class="px-6 py-4 font-semibold">Score</th>
+                                <th class="px-6 py-4 font-semibold">Result</th>
+                                <th class="px-6 py-4 font-semibold text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody" class="text-sm divide-y divide-gray-700">
+                            <tr>
+                                <td colspan="5" class="px-6 py-10 text-center">
+                                    <div class="flex flex-col items-center text-gray-500">
+                                        <i class="fas fa-spinner fa-spin text-2xl mb-3 text-brand-500"></i>
+                                        <p>Loading sessions...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Profile Edit Slide-over Panel -->
+    <div id="profile-overlay" onclick="closeProfile()"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="profile-panel"
+        class="fixed top-0 right-0 h-full w-full max-w-sm bg-dark-900 border-l border-gray-800 z-50 flex flex-col shadow-2xl translate-x-full transition-transform duration-300">
+        <!-- Panel Header -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-gray-800">
+            <h2 class="text-lg font-bold text-white">Edit Profile</h2>
+            <button onclick="closeProfile()" class="text-gray-500 hover:text-white transition-colors">
+                <i class="fas fa-times text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Panel Body -->
+        <div class="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+
+            <!-- Avatar Upload -->
+            <div class="flex flex-col items-center">
+                <div class="relative group">
+                    <div id="panel-avatar"
+                        class="w-24 h-24 rounded-full border-4 border-gray-700 group-hover:border-brand-500 transition-colors overflow-hidden flex items-center justify-center bg-brand-600 text-white text-3xl font-bold cursor-pointer">
+                        A
+                    </div>
+                    <label for="avatar-upload"
+                        class="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                        <i class="fas fa-camera text-white text-lg"></i>
+                    </label>
+                    <input type="file" id="avatar-upload" accept="image/*" class="hidden"
+                        onchange="handleAvatarUpload(event)">
+                </div>
+                <p class="text-xs text-gray-500 mt-3">Click to change photo</p>
+                <button onclick="removeAvatar()" id="remove-avatar-btn"
+                    class="text-xs text-red-400 hover:text-red-300 mt-1 hidden">Remove photo</button>
+            </div>
+
+            <!-- Name Field -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-300 mb-2">Full Name</label>
+                <input type="text" id="profile-name-input"
+                    class="w-full bg-gray-800 border border-gray-700 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-white rounded-xl px-4 py-3 text-sm outline-none transition-all"
+                    placeholder="Your full name">
+            </div>
+
+            <!-- Email Field (read-only) -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-300 mb-2">Email <span
+                        class="text-gray-500 font-normal">(read-only)</span></label>
+                <input type="email" id="profile-email-display"
+                    class="w-full bg-gray-700/50 border border-gray-700 text-gray-400 rounded-xl px-4 py-3 text-sm outline-none cursor-not-allowed"
+                    readonly>
+            </div>
+
+            <!-- Role / Title -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-300 mb-2">Target Role</label>
+                <select id="profile-role"
+                    class="w-full bg-gray-800 border border-gray-700 focus:border-brand-500 text-white rounded-xl px-4 py-3 text-sm outline-none transition-all">
+                    <option value="">Select a role...</option>
+                    <option value="Software Engineer">Software Engineer</option>
+                    <option value="Product Manager">Product Manager</option>
+                    <option value="Data Scientist">Data Scientist</option>
+                    <option value="UX Designer">UX Designer</option>
+                    <option value="DevOps Engineer">DevOps Engineer</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Panel Footer -->
+        <div class="px-6 py-5 border-t border-gray-800 flex space-x-3">
+            <button onclick="closeProfile()"
+                class="flex-1 border border-gray-700 hover:border-gray-500 text-gray-400 hover:text-white font-semibold py-3 rounded-xl text-sm transition-all">Cancel</button>
+            <button onclick="saveProfile()"
+                class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm transition-all shadow-lg shadow-brand-500/20">
+                <i class="fas fa-save mr-2"></i>Save Changes
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-white text-gray-800 border border-gray-200 shadow-xl rounded-xl px-5 py-3 text-sm font-medium transition-all duration-500 opacity-0 -translate-y-4 pointer-events-none max-w-xs">
+        <div id="toast-icon" class="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
+            <i id="toast-icon-i" class="fas fa-check text-xs text-white"></i>
+        </div>
+        <span id="toast-message">Logged out successfully!</span>
+    </div>
+
+    <script>
+        // ── Utilities ──────────────────────────────────────────────
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const iconI = document.getElementById('toast-icon-i');
+            document.getElementById('toast-message').textContent = message;
+            icon.className = type === 'success'
+                ? 'flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center'
+                : 'flex-shrink-0 w-6 h-6 rounded-full bg-red-500 flex items-center justify-center';
+            iconI.className = type === 'success' ? 'fas fa-check text-xs text-white' : 'fas fa-times text-xs text-white';
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            showToast('Logged out successfully!', 'success');
+            setTimeout(() => { window.location.href = '/'; }, 1500);
+        }
+
+        // ── Avatar helpers ─────────────────────────────────────────
+        function getInitials(name) {
+            if (!name) return '?';
+            return name.trim().split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2);
+        }
+
+        function applyAvatar(name, photoUrl) {
+            const avatarEls = ['header-avatar', 'sidebar-avatar', 'panel-avatar'];
+            avatarEls.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (photoUrl) {
+                    el.innerHTML = `<img src="${photoUrl}" class="w-full h-full object-cover" alt="Profile">`;
+                } else {
+                    el.innerHTML = getInitials(name);
+                    el.style.fontSize = id === 'panel-avatar' ? '2rem' : '';
+                }
+            });
+        }
+
+        // ── Load profile on page load ──────────────────────────────
+        function loadUserProfile() {
+            const raw = localStorage.getItem('user');
+            const profile = JSON.parse(localStorage.getItem('profile') || '{}');
+
+            let name = profile.name || '';
+            let email = '';
+
+            if (raw) {
+                const user = JSON.parse(raw);
+                email = user.email || '';
+                if (!name) {
+                    name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+                }
+            }
+
+            const photoUrl = profile.photo || null;
+            const role = profile.role || '';
+
+            // Apply to UI
+            const welcomeEl = document.getElementById('welcome-name');
+            if (welcomeEl) welcomeEl.textContent = `Welcome back, ${name.split(' ')[0]} 👋`;
+
+            const sidebarName = document.getElementById('sidebar-name');
+            if (sidebarName) sidebarName.textContent = name;
+
+            applyAvatar(name, photoUrl);
+
+            // Populate profile panel inputs
+            const nameInput = document.getElementById('profile-name-input');
+            if (nameInput) nameInput.value = name;
+
+            const emailDisplay = document.getElementById('profile-email-display');
+            if (emailDisplay) emailDisplay.value = email;
+
+            const roleSelect = document.getElementById('profile-role');
+            if (roleSelect) roleSelect.value = role;
+
+            const removeBtn = document.getElementById('remove-avatar-btn');
+            if (removeBtn) removeBtn.classList.toggle('hidden', !photoUrl);
+        }
+
+        // ── Profile Panel ──────────────────────────────────────────
+        function openProfile() {
+            const overlay = document.getElementById('profile-overlay');
+            const panel = document.getElementById('profile-panel');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.add('opacity-100');
+                panel.classList.remove('translate-x-full');
+                panel.classList.add('translate-x-0');
+            });
+        }
+
+        function closeProfile() {
+            const overlay = document.getElementById('profile-overlay');
+            const panel = document.getElementById('profile-panel');
+            overlay.classList.remove('opacity-100');
+            panel.classList.remove('translate-x-0');
+            panel.classList.add('translate-x-full');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('profile-name-input').value.trim();
+            const role = document.getElementById('profile-role').value;
+
+            if (!name) { showToast('Name cannot be empty', 'error'); return; }
+
+            const existing = JSON.parse(localStorage.getItem('profile') || '{}');
+            localStorage.setItem('profile', JSON.stringify({ ...existing, name, role }));
+
+            loadUserProfile();
+            closeProfile();
+            showToast('Profile updated successfully!', 'success');
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const photoUrl = e.target.result;
+                const existing = JSON.parse(localStorage.getItem('profile') || '{}');
+                localStorage.setItem('profile', JSON.stringify({ ...existing, photo: photoUrl }));
+                applyAvatar(document.getElementById('profile-name-input').value, photoUrl);
+                document.getElementById('remove-avatar-btn').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeAvatar() {
+            const existing = JSON.parse(localStorage.getItem('profile') || '{}');
+            delete existing.photo;
+            localStorage.setItem('profile', JSON.stringify(existing));
+            applyAvatar(document.getElementById('profile-name-input').value, null);
+            document.getElementById('remove-avatar-btn').classList.add('hidden');
+        }
+
+        // ── Init ───────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+            fetchDashboardData();
+        });
+
+        // ── Dashboard Data ────────────────────────────────────────
+        function scoreLabel(score) {
+            if (score >= 80) return { text: 'Strong', cls: 'bg-green-500/10 text-green-400' };
+            if (score >= 60) return { text: 'Good', cls: 'bg-yellow-500/10 text-yellow-400' };
+            if (score >= 40) return { text: 'Needs Work', cls: 'bg-orange-500/10 text-orange-400' };
+            return { text: 'Keep Practicing', cls: 'bg-red-500/10 text-red-400' };
+        }
+        function scoreBarColor(score) {
+            if (score >= 80) return '#22c55e';
+            if (score >= 60) return '#eab308';
+            return '#f97316';
+        }
+        function relativeTime(dateStr) {
+            const diff = Date.now() - new Date(dateStr).getTime();
+            const m = Math.floor(diff / 60000);
+            if (m < 1) return 'just now';
+            if (m < 60) return m + 'm ago';
+            const h = Math.floor(m / 60);
+            if (h < 24) return h + 'h ago';
+            const d = Math.floor(h / 24);
+            if (d < 7) return d + 'd ago';
+            return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        function roleIcon(role) {
+            const r = (role || '').toLowerCase();
+            if (r.includes('product')) return { icon: 'fa-bezier-curve', bg: 'bg-purple-900/30', cl: 'text-purple-400' };
+            if (r.includes('data') || r.includes('ml')) return { icon: 'fa-chart-bar', bg: 'bg-green-900/30', cl: 'text-green-400' };
+            if (r.includes('design')) return { icon: 'fa-paint-brush', bg: 'bg-pink-900/30', cl: 'text-pink-400' };
+            if (r.includes('devops')) return { icon: 'fa-server', bg: 'bg-orange-900/30', cl: 'text-orange-400' };
+            return { icon: 'fa-code', bg: 'bg-brand-900/30', cl: 'text-brand-400' };
+        }
+        function animateCount(id, target, suffix) {
+            suffix = suffix || '';
+            const el = document.getElementById(id);
+            if (!el) return;
+            let current = 0;
+            const step = Math.max(1, Math.ceil(target / 30));
+            const iv = setInterval(() => {
+                current = Math.min(current + step, target);
+                el.textContent = current + suffix;
+                if (current >= target) clearInterval(iv);
+            }, 30);
+        }
+        function renderBarChart(interviews) {
+            const chart = document.getElementById('bar-chart');
+            const label = document.getElementById('chart-total-label');
+            if (!chart) return;
+            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const now = new Date();
+            const buckets = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now);
+                d.setDate(d.getDate() - i);
+                buckets.push({ date: d.toDateString(), day: days[d.getDay()], count: 0, isToday: i === 0 });
+            }
+            interviews.forEach(iv => {
+                const b = buckets.find(x => x.date === new Date(iv.created_at).toDateString());
+                if (b) b.count++;
+            });
+            const maxCount = Math.max(...buckets.map(b => b.count), 1);
+            const total = buckets.reduce((s, b) => s + b.count, 0);
+            if (label) label.textContent = total + ' session' + (total !== 1 ? 's' : '') + ' this week';
+            chart.innerHTML = buckets.map(b => {
+                const pct = Math.max((b.count / maxCount) * 100, b.count > 0 ? 8 : 2);
+                const barCls = b.count > 0
+                    ? (b.isToday ? 'bg-brand-500 shadow-[0_0_12px_rgba(99,102,241,0.4)]' : 'bg-brand-700 hover:bg-brand-600')
+                    : 'bg-gray-700/30';
+                const lblCls = b.isToday ? 'text-white font-bold' : 'text-gray-500';
+                return '<div class="flex flex-col items-center w-full group" title="' + b.count + ' session' + (b.count !== 1 ? 's' : '') + '">' +
+                    '<span class="text-[10px] text-gray-400 mb-1 opacity-0 group-hover:opacity-100 transition-opacity">' + (b.count || '') + '</span>' +
+                    '<div class="' + barCls + ' w-full rounded-t transition-all duration-700" style="height:' + pct + '%"></div>' +
+                    '<span class="text-[10px] ' + lblCls + ' mt-2">' + b.day + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+        function renderHistoryTable(interviews) {
+            const tbody = document.getElementById('history-tbody');
+            const countEl = document.getElementById('history-count');
+            if (!tbody) return;
+            if (countEl) countEl.textContent = interviews.length + ' total session' + (interviews.length !== 1 ? 's' : '');
+            if (interviews.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center"><div class="flex flex-col items-center text-gray-500">' +
+                    '<i class="fas fa-microphone-slash text-3xl mb-3 text-gray-700"></i>' +
+                    '<p class="font-semibold text-gray-400 mb-1">No sessions yet</p>' +
+                    '<p class="text-sm">Start your first practice interview to see your history here.</p>' +
+                    '<a href="/setup" class="mt-4 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors inline-block">' +
+                    '<i class="fas fa-plus-circle mr-2"></i>Start Practice</a>' +
+                    '</div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = interviews.slice(0, 10).map((iv, idx) => {
+                const score = iv.score || 0;
+                const label = scoreLabel(score);
+                const barColor = scoreBarColor(score);
+                const ri = roleIcon(iv.role);
+                const dateStr = relativeTime(iv.created_at);
+                const roleDisplay = iv.role || 'General Interview';
+                const sessionNum = String(interviews.length - idx).padStart(2, '0');
+                return '<tr class="hover:bg-gray-700/30 transition-colors">' +
+                    '<td class="px-6 py-4"><div class="flex items-center space-x-3">' +
+                    '<div class="' + ri.bg + ' p-2 rounded ' + ri.cl + ' flex-shrink-0"><i class="fas ' + ri.icon + ' text-sm"></i></div>' +
+                    '<div><p class="font-semibold text-white leading-tight">' + roleDisplay + '</p>' +
+                    '<p class="text-xs text-gray-500 mt-0.5">Session #' + sessionNum + '</p></div>' +
+                    '</div></td>' +
+                    '<td class="px-6 py-4 text-gray-400 text-sm whitespace-nowrap">' + dateStr + '</td>' +
+                    '<td class="px-6 py-4"><div class="flex items-center space-x-2">' +
+                    '<div class="w-20 bg-gray-700 h-1.5 rounded-full flex-shrink-0">' +
+                    '<div class="h-1.5 rounded-full" style="width:' + score + '%;background:' + barColor + '"></div></div>' +
+                    '<span class="font-bold text-white text-sm">' + score + '%</span>' +
+                    '</div></td>' +
+                    '<td class="px-6 py-4"><span class="' + label.cls + ' text-xs font-bold px-2 py-1 rounded uppercase">' + label.text + '</span></td>' +
+                    '<td class="px-6 py-4 text-right">' +
+                    '<a href="/feedback" class="text-brand-400 hover:text-brand-300 font-medium text-sm transition-colors">Review <i class="fas fa-arrow-right ml-1 text-xs"></i></a>' +
+                    '</td></tr>';
+            }).join('');
+        }
+        async function fetchDashboardData() {
+            const token = localStorage.getItem('access_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/interview/history', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error('API error');
+                const { interviews } = await res.json();
+
+                const total = interviews.length;
+                const avg = total > 0 ? Math.round(interviews.reduce((s, iv) => s + (iv.score || 0), 0) / total) : 0;
+                const best = total > 0 ? Math.max(...interviews.map(iv => iv.score || 0)) : 0;
+                const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+                const thisWeek = interviews.filter(iv => new Date(iv.created_at).getTime() > oneWeekAgo).length;
+
+                animateCount('stat-total', total);
+                animateCount('stat-avg', avg, '%');
+                animateCount('stat-best', best, '%');
+                animateCount('stat-week', thisWeek);
+
+                const sub = document.getElementById('welcome-subtitle');
+                if (sub) {
+                    if (total === 0) sub.textContent = "You haven't practiced yet. Start your first session!";
+                    else if (thisWeek === 0) sub.textContent = total + ' session' + (total !== 1 ? 's' : '') + ' total. Practice again this week!';
+                    else sub.textContent = thisWeek + ' session' + (thisWeek !== 1 ? 's' : '') + ' this week' + (avg > 0 ? ' \u2022 Avg. score: ' + avg + '%' : '') + '. Keep it up!';
+                }
+
+                renderBarChart(interviews);
+                renderHistoryTable(interviews);
+            } catch (err) {
+                console.error('Dashboard fetch error:', err);
+                const tbody = document.getElementById('history-tbody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-8 text-center text-gray-500 text-sm"><i class="fas fa-exclamation-triangle text-yellow-500 text-xl mb-2 block"></i>Could not load sessions. Check your connection.</td></tr>';
+                ['stat-total', 'stat-avg', 'stat-best', 'stat-week'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.textContent = '0';
+                });
+            }
+        }
+    </script>
+
+</body>
+
+</html>

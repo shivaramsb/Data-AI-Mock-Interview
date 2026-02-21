@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Success Stories - InterviewAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        dark: { 800: '#1f2937', 900: '#111827', 950: '#030712' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6, #a78bfa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .star {
+            color: #f59e0b;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .marquee-inner {
+            animation: marquee 20s linear infinite;
+            display: flex;
+        }
+
+        .marquee-inner:hover {
+            animation-play-state: paused;
+        }
+    </style>
+</head>
+
+<body class="bg-dark-950 text-white antialiased">
+
+    <!-- Nav -->
+    <nav class="fixed w-full z-50 top-0 border-b border-gray-800 bg-dark-950/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+            <a href="/" class="flex items-center space-x-2">
+                <div class="bg-brand-600 w-8 h-8 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-microphone-lines text-white"></i>
+                </div>
+                <span class="text-xl font-bold">InterviewAI</span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <a href="/pricing" class="text-gray-400 hover:text-white text-sm transition-colors">Pricing</a>
+                <a href="/login" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Log In</a>
+                <a href="/signup"
+                    class="bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-4 py-2 rounded-lg transition-all">Start
+                    Free</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pt-36 pb-20 text-center px-4">
+        <div
+            class="inline-flex items-center bg-yellow-500/10 border border-yellow-500/30 rounded-full px-4 py-1.5 text-yellow-400 text-xs font-semibold mb-6">
+            <i class="fas fa-star mr-2"></i> Real People. Real Offers. Real Results.
+        </div>
+        <h1 class="text-5xl md:text-6xl font-extrabold mb-6">
+            They all said <span class="gradient-text">"I got the job!"</span>
+        </h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto mb-10">
+            Over 50,000 candidates have used InterviewAI to land roles at the world's top companies.
+            Here are just a few of their stories.
+        </p>
+
+        <!-- Stats Row -->
+        <div class="flex flex-wrap items-center justify-center gap-8 md:gap-16 mb-4">
+            <div class="text-center">
+                <p class="text-4xl font-extrabold text-white">50K+</p>
+                <p class="text-gray-500 text-sm mt-1">Happy Users</p>
+            </div>
+            <div class="w-px h-8 bg-gray-700 hidden md:block"></div>
+            <div class="text-center">
+                <p class="text-4xl font-extrabold text-white">94%</p>
+                <p class="text-gray-500 text-sm mt-1">Success Rate</p>
+            </div>
+            <div class="w-px h-8 bg-gray-700 hidden md:block"></div>
+            <div class="text-center">
+                <p class="text-4xl font-extrabold text-white">2.4x</p>
+                <p class="text-gray-500 text-sm mt-1">More Offers</p>
+            </div>
+            <div class="w-px h-8 bg-gray-700 hidden md:block"></div>
+            <div class="text-center">
+                <p class="text-4xl font-extrabold text-white">4.9 <i class="fas fa-star text-yellow-400 text-2xl"></i>
+                </p>
+                <p class="text-gray-500 text-sm mt-1">Average Rating</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Company Logos Marquee -->
+    <section class="py-10 border-y border-gray-800 overflow-hidden">
+        <p class="text-center text-xs text-gray-500 uppercase tracking-widest mb-6">Our users work at</p>
+        <div class="overflow-hidden">
+            <div class="marquee-inner whitespace-nowrap">
+                <div class="flex items-center space-x-16 px-8">
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Google</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Amazon</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Meta</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Apple</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Microsoft</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Netflix</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Stripe</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Airbnb</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Notion</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Figma</span>
+                </div>
+                <!-- Duplicate for seamless loop -->
+                <div class="flex items-center space-x-16 px-8">
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Google</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Amazon</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Meta</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Apple</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Microsoft</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Netflix</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Stripe</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Airbnb</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Notion</span>
+                    <span class="text-2xl font-black text-gray-500 hover:text-white transition-colors">Figma</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Story -->
+    <section class="py-24 px-4">
+        <div class="max-w-5xl mx-auto">
+            <div
+                class="bg-gradient-to-br from-brand-900/40 to-purple-900/20 border border-brand-500/20 rounded-3xl p-10 md:p-16 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-brand-600/10 rounded-full blur-3xl pointer-events-none">
+                </div>
+                <div class="flex flex-col md:flex-row gap-10 items-center relative z-10">
+                    <img src="https://i.pravatar.cc/150?img=47" alt="Sarah Chen"
+                        class="w-28 h-28 rounded-2xl object-cover border-4 border-brand-500/40 flex-shrink-0">
+                    <div>
+                        <div class="flex mb-4">
+                            <i class="star fas fa-star"></i><i class="star fas fa-star"></i><i
+                                class="star fas fa-star"></i><i class="star fas fa-star"></i><i
+                                class="star fas fa-star"></i>
+                        </div>
+                        <blockquote class="text-xl md:text-2xl font-medium text-white leading-relaxed mb-6">
+                            "After 6 failed interviews, I was ready to give up. InterviewAI showed me exactly where I
+                            was going wrong — my filler words, poor STAR structure, and weak salary negotiation. After 3
+                            weeks of daily practice, I landed a <span class="text-brand-400 font-bold">Senior Engineer
+                                role at Google</span> with a $185k base."
+                        </blockquote>
+                        <div>
+                            <p class="text-white font-bold text-lg">Sarah Chen</p>
+                            <p class="text-gray-400 text-sm">Senior Software Engineer @ Google · Previously: UC
+                                Berkeley, 3 YOE</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Grid -->
+    <section class="pb-24 px-4">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-4">Hundreds more just like them</h2>
+            <p class="text-gray-500 text-center mb-14">Filter by role or company to find your story</p>
+
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap gap-2 justify-center mb-12">
+                <button onclick="filterCards('all')"
+                    class="filter-btn active px-4 py-1.5 rounded-full text-sm font-medium bg-brand-600 text-white transition-all">All</button>
+                <button onclick="filterCards('eng')"
+                    class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:text-white transition-all">Engineering</button>
+                <button onclick="filterCards('pm')"
+                    class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:text-white transition-all">Product</button>
+                <button onclick="filterCards('design')"
+                    class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:text-white transition-all">Design</button>
+                <button onclick="filterCards('data')"
+                    class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:text-white transition-all">Data
+                    Science</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- Card 1 -->
+                <div class="card-hover bg-dark-900 border border-gray-800 rounded-2xl p-6" data-cat="eng">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://i.pravatar.cc/150?img=12" alt="Alex" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-bold text-white text-sm">Alex Kim</p>
+                                <p class="text-xs text-brand-400">SWE @ Amazon</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-xs bg-green-500/10 text-green-400 font-bold px-2 py-1 rounded-full">Hired</span>
+                    </div>
+                    <div class="flex mb-3">
+                        <i class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"The real-time feedback on my speaking pace was a
+                        game-changer. I landed an L5 SWE role at Amazon after just 2 weeks of practice. The system
+                        design questions are exactly what I got asked."</p>
+                    <div
+                        class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+                        <span><i class="fas fa-code mr-1"></i>Software Engineering</span>
+                        <span>3 weeks prep</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card-hover bg-dark-900 border border-gray-800 rounded-2xl p-6" data-cat="pm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://i.pravatar.cc/150?img=25" alt="Priya" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-bold text-white text-sm">Priya Sharma</p>
+                                <p class="text-xs text-purple-400">PM @ Meta</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-xs bg-green-500/10 text-green-400 font-bold px-2 py-1 rounded-full">Hired</span>
+                    </div>
+                    <div class="flex mb-3">
+                        <i class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"I was transitioning from engineering to PM.
+                        InterviewAI had the most realistic product sense questions I'd seen. I got 3 offers and chose
+                        Meta. $165k base + RSUs!"</p>
+                    <div
+                        class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+                        <span><i class="fas fa-chart-simple mr-1"></i>Product Management</span>
+                        <span>5 weeks prep</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="card-hover bg-dark-900 border border-gray-800 rounded-2xl p-6" data-cat="design">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://i.pravatar.cc/150?img=32" alt="Marcus" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-bold text-white text-sm">Marcus Booth</p>
+                                <p class="text-xs text-orange-400">Sr. Designer @ Airbnb</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-xs bg-green-500/10 text-green-400 font-bold px-2 py-1 rounded-full">Hired</span>
+                    </div>
+                    <div class="flex mb-3">
+                        <i class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs" style="color:#6b7280"></i>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"The behavioral question feedback was unreal. It
+                        literally told me I was being too vague. After adjusting my stories with the STAR method, Airbnb
+                        called me for an offer the same day."</p>
+                    <div
+                        class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+                        <span><i class="fas fa-pen-nib mr-1"></i>UX Design</span>
+                        <span>4 weeks prep</span>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="card-hover bg-dark-900 border border-gray-800 rounded-2xl p-6" data-cat="data">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://i.pravatar.cc/150?img=44" alt="Yuna" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-bold text-white text-sm">Yuna Park</p>
+                                <p class="text-xs text-cyan-400">Data Scientist @ Netflix</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-xs bg-green-500/10 text-green-400 font-bold px-2 py-1 rounded-full">Hired</span>
+                    </div>
+                    <div class="flex mb-3">
+                        <i class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"I used InterviewAI every morning for a month. The
+                        AI asked me stats and ML system design questions that were IDENTICAL to what Netflix asked in my
+                        final round. 10/10."</p>
+                    <div
+                        class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+                        <span><i class="fas fa-database mr-1"></i>Data Science</span>
+                        <span>6 weeks prep</span>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="card-hover bg-dark-900 border border-gray-800 rounded-2xl p-6" data-cat="eng">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://i.pravatar.cc/150?img=57" alt="James" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-bold text-white text-sm">James Okafor</p>
+                                <p class="text-xs text-brand-400">Backend Eng @ Stripe</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-xs bg-green-500/10 text-green-400 font-bold px-2 py-1 rounded-full">Hired</span>
+                    </div>
+                    <div class="flex mb-3">
+                        <i class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"Coming from a non-CS background was intimidating.
+                        The AI never judged me — it just kept helping me improve. Stripe was my dream and now I'm there.
+                        Can't believe it."</p>
+                    <div
+                        class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+                        <span><i class="fas fa-code mr-1"></i>Software Engineering</span>
+                        <span>8 weeks prep</span>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="card-hover bg-dark-900 border border-gray-800 rounded-2xl p-6" data-cat="pm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://i.pravatar.cc/150?img=60" alt="Leila" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-bold text-white text-sm">Leila Mansouri</p>
+                                <p class="text-xs text-purple-400">APM @ Microsoft</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-xs bg-green-500/10 text-green-400 font-bold px-2 py-1 rounded-full">Hired</span>
+                    </div>
+                    <div class="flex mb-3">
+                        <i class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs"></i><i class="star fas fa-star text-xs"></i><i
+                            class="star fas fa-star text-xs" style="color:#6b7280"></i>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">"As a fresh grad with no PM experience, I was
+                        terrified. InterviewAI's behavioral coaching built my confidence from zero. Microsoft even said
+                        I stood out for my clarity of thought!"</p>
+                    <div
+                        class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+                        <span><i class="fas fa-chart-simple mr-1"></i>Product Management</span>
+                        <span>4 weeks prep</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-20 px-4 border-t border-gray-800">
+        <div class="max-w-3xl mx-auto text-center">
+            <h2 class="text-4xl font-extrabold mb-4">Your success story starts today</h2>
+            <p class="text-gray-400 mb-8">Practice smarter. Interview better. Land the job you deserve.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/signup"
+                    class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-10 py-4 rounded-xl transition-all shadow-lg shadow-brand-500/30 text-base">Start
+                    Free Practice</a>
+                <a href="/pricing"
+                    class="border border-gray-700 hover:border-gray-500 text-gray-300 hover:text-white font-semibold px-10 py-4 rounded-xl transition-all text-base">View
+                    Pricing</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 py-8 text-center text-gray-500 text-sm">
+        <p>&copy; 2026 InterviewAI. All rights reserved.</p>
+        <div class="flex justify-center space-x-4 mt-3">
+            <a href="/privacy" class="hover:text-white transition-colors">Privacy</a>
+            <a href="/terms" class="hover:text-white transition-colors">Terms</a>
+            <a href="/help" class="hover:text-white transition-colors">Help</a>
+        </div>
+    </footer>
+
+    <script>
+        function filterCards(cat) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white');
+                btn.classList.add('bg-gray-800', 'text-gray-400');
+            });
+            event.target.classList.add('bg-brand-600', 'text-white');
+            event.target.classList.remove('bg-gray-800', 'text-gray-400');
+
+            // Filter cards
+            document.querySelectorAll('[data-cat]').forEach(card => {
+                if (cat === 'all' || card.dataset.cat === cat) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>

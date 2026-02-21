@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataAI - Ace Your Data & AI Interviews</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        dark: {
+                            800: '#1f2937',
+                            900: '#111827',
+                            950: '#030712',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+
+<body class="bg-dark-950 text-white antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 start-0 border-b border-gray-800 bg-dark-950/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-4 py-3">
+            <a href="#" class="flex items-center space-x-2 rtl:space-x-reverse">
+                <div class="bg-brand-600 w-8 h-8 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-microphone-lines text-white"></i>
+                </div>
+                <span class="self-center text-xl font-bold whitespace-nowrap">DataAI</span>
+            </a>
+            <div class="flex md:order-2 space-x-3 md:space-x-4 rtl:space-x-reverse">
+                <a href="/login"
+                    class="text-white hover:text-brand-400 font-medium text-sm px-3 py-2.5 transition-colors">Log In</a>
+                <a href="/signup"
+                    class="text-white bg-brand-600 hover:bg-brand-700 focus:ring-4 focus:outline-none focus:ring-brand-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-all">Start
+                    Free Practice</a>
+                <button data-collapse-toggle="navbar-sticky" type="button"
+                    class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-400 rounded-lg md:hidden hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-600"
+                    aria-controls="navbar-sticky" aria-expanded="false">
+                    <span class="sr-only">Open main menu</span>
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+            </div>
+            <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul
+                    class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-gray-800 rounded-lg bg-gray-900 md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-transparent">
+                    <li><a href="#"
+                            class="block py-2 px-3 text-white bg-brand-600 rounded md:bg-transparent md:text-brand-500 md:p-0"
+                            aria-current="page">Features</a></li>
+                    <li><a href="/pricing"
+                            class="block py-2 px-3 text-gray-400 rounded hover:bg-gray-800 md:hover:bg-transparent md:hover:text-white md:p-0">Pricing</a>
+                    </li>
+                    <li><a href="/stories"
+                            class="block py-2 px-3 text-gray-400 rounded hover:bg-gray-800 md:hover:bg-transparent md:hover:text-white md:p-0">Success
+                            Stories</a></li>
+                    <li><a href="#"
+                            class="block py-2 px-3 text-gray-400 rounded hover:bg-gray-800 md:hover:bg-transparent md:hover:text-white md:p-0">Resources</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+        <div class="absolute top-0 left-1/2 w-full -translate-x-1/2 h-full z-0">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-brand-600/20 rounded-full blur-[100px]"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-purple-600/10 rounded-full blur-[100px]"></div>
+        </div>
+
+        <div class="relative z-10 grid max-w-7xl px-4 mx-auto lg:gap-8 xl:gap-0 lg:py-16 lg:grid-cols-12">
+            <div class="mr-auto place-self-center lg:col-span-6">
+                <span
+                    class="bg-brand-900/50 text-brand-300 text-xs font-semibold px-2.5 py-0.5 rounded border border-brand-700/50 mb-4 inline-block">NEW:
+                    ADVANCED BEHAVIORAL ANALYSIS</span>
+                <h1 class="max-w-2xl mb-4 text-4xl font-extrabold tracking-tight leading-none md:text-5xl xl:text-6xl">
+                    Ace Your Next <br><span class="gradient-text">Data & AI</span> Interview
+                </h1>
+                <p class="max-w-xl mb-6 font-light text-gray-400 lg:mb-8 md:text-lg lg:text-xl">
+                    High-end mock interviews for Data Scientists, ML Engineers, and AI Researchers. Practice technical deep dives and land your dream role at top-tier tech firms.
+                </p>
+                <div class="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+                    <a href="/signup"
+                        class="inline-flex justify-center items-center py-3 px-6 text-base font-medium text-center text-white rounded-lg bg-brand-600 hover:bg-brand-700 focus:ring-4 focus:ring-brand-800 transition-all shadow-lg shadow-brand-500/30">
+                        Start Free Practice
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                    <a href="#"
+                        class="inline-flex justify-center items-center py-3 px-6 text-base font-medium text-center text-gray-300 rounded-lg border border-gray-700 hover:text-white hover:bg-gray-800 focus:ring-4 focus:ring-gray-800 transition-all">
+                        <i class="fas fa-circle-play mr-2"></i> Watch Demo
+                    </a>
+                </div>
+
+                <div class="mt-8 flex items-center space-x-4">
+                    <div class="flex -space-x-3">
+                        <img class="w-8 h-8 rounded-full border-2 border-dark-950" src="https://i.pravatar.cc/100?img=1"
+                            alt="">
+                        <img class="w-8 h-8 rounded-full border-2 border-dark-950" src="https://i.pravatar.cc/100?img=2"
+                            alt="">
+                        <img class="w-8 h-8 rounded-full border-2 border-dark-950" src="https://i.pravatar.cc/100?img=3"
+                            alt="">
+                    </div>
+                    <p class="text-sm text-gray-400">Join <span class="font-bold text-white">10,000+</span> successful
+                        candidates</p>
+                </div>
+            </div>
+
+            <div class="hidden lg:mt-0 lg:col-span-6 lg:flex relative">
+                <div
+                    class="relative mx-auto border-gray-800 bg-gray-800 border-[8px] rounded-t-xl h-[172px] max-w-[301px] md:h-[294px] md:max-w-[512px]">
+                    <div class="rounded-lg overflow-hidden h-[156px] md:h-[278px] bg-gray-800">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                            class="object-cover h-full w-full opacity-50" alt="">
+                    </div>
+                </div>
+                <div class="absolute bottom-10 -left-10 glass-card p-4 rounded-xl shadow-2xl max-w-xs animate-bounce"
+                    style="animation-duration: 3s;">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <div class="bg-blue-500/20 p-2 rounded-lg">
+                            <i class="fas fa-chart-line text-blue-400"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400 uppercase">Real-time Score</p>
+                            <p class="font-bold text-white">Excellent Confidence</p>
+                        </div>
+                        <span class="text-2xl font-bold text-blue-400 ml-auto">94%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-1.5">
+                        <div class="bg-blue-500 h-1.5 rounded-full" style="width: 94%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trusted By -->
+    <section class="py-8 border-y border-gray-800/50 bg-dark-900/50">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-xs font-semibold tracking-widest text-gray-500 uppercase mb-6">Trusted by candidates at top
+                companies</p>
+            <div class="flex flex-wrap justify-center gap-8 md:gap-16 items-center opacity-50 contrast-0 grayscale">
+                <div class="text-xl font-bold text-gray-400"><i class="fab fa-google mr-2"></i>TechGiant</div>
+                <div class="text-xl font-bold text-gray-400"><i class="fas fa-building-columns mr-2"></i>FinCorp</div>
+                <div class="text-xl font-bold text-gray-400"><i class="fas fa-hospital mr-2"></i>Health+</div>
+                <div class="text-xl font-bold text-gray-400"><i class="fas fa-shopping-cart mr-2"></i>RetailIO</div>
+                <div class="text-xl font-bold text-gray-400"><i class="fas fa-rocket mr-2"></i>Astra</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-dark-950">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <span class="text-brand-500 font-semibold tracking-wide uppercase text-sm">Everything You Need</span>
+                <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-4">Master Every Interview Step</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Our platform provides the tools you need to build confidence
+                    and refine your communication skills through cutting-edge AI technology.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 rounded-2xl hover:bg-gray-800/50 transition-colors">
+                    <div class="w-12 h-12 bg-brand-900/50 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-comments text-brand-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Real-time Feedback</h3>
+                    <p class="text-gray-400 leading-relaxed">Instant analysis on body language, tone, and answer content
+                        during your practice sessions. Get tips to improve immediately.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 rounded-2xl hover:bg-gray-800/50 transition-colors">
+                    <div class="w-12 h-12 bg-brand-900/50 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-briefcase text-brand-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Industry-specific Roles</h3>
+                    <p class="text-gray-400 leading-relaxed">Choose from over 50 career paths including Tech, Finance,
+                        Healthcare, and Marketing. Practice with questions tailored to specific JDs.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 rounded-2xl hover:bg-gray-800/50 transition-colors">
+                    <div class="w-12 h-12 bg-brand-900/50 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-chart-line text-brand-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Performance Analytics</h3>
+                    <p class="text-gray-400 leading-relaxed">Detailed dashboards and scorecards tracking your
+                        improvement and readiness over time. Identify your strengths and weak points.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto bg-brand-600 rounded-3xl overflow-hidden shadow-2xl relative">
+            <div class="grid md:grid-cols-2 gap-12 p-12 items-center">
+                <div class="relative z-10">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6">Ready to transform your career?</h2>
+                    <p class="text-blue-100 text-lg mb-8">Stop guessing what recruiters want. Start practicing with the
+                        tool that gives you a competitive edge.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="/app"
+                            class="bg-white text-brand-600 hover:bg-gray-100 font-bold py-3 px-8 rounded-lg text-center transition-colors">Get
+                            Started Now</a>
+                        <a href="#"
+                            class="bg-brand-700 text-white hover:bg-brand-800 font-bold py-3 px-8 rounded-lg text-center transition-colors">View
+                            Pricing</a>
+                    </div>
+                </div>
+
+                <!-- Chat Preview Mockup -->
+                <div class="relative hidden md:block">
+                    <div
+                        class="bg-dark-900/40 backdrop-blur-sm p-6 rounded-xl border border-white/10 shadow-lg transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                        <div class="flex space-x-2 mb-4">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-robot text-xs"></i>
+                                </div>
+                                <div class="bg-white/10 p-3 rounded-lg rounded-tl-none text-sm text-gray-200">
+                                    "Tell me about a time you had to deal with a difficult team member."
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 flex-row-reverse">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-user text-xs"></i>
+                                </div>
+                                <div class="bg-brand-500 p-3 rounded-lg rounded-tr-none text-sm text-white">
+                                    "In my previous role at TechGlobal, I encountered a situation where..."
+                                </div>
+                            </div>
+                            <div
+                                class="mt-2 p-3 bg-green-500/20 border border-green-500/30 rounded text-xs text-green-200">
+                                <span
+                                    class="font-bold text-green-400 uppercase text-[10px] tracking-wider mb-1 block">AI
+                                    Insight</span>
+                                Strong STAR method structure. Try slowing down your speech rate by 10% for better
+                                impact.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abstract shapes -->
+            <div
+                class="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
+            </div>
+            <div
+                class="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2">
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-gray-900">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="col-span-2 md:col-span-1">
+                <a href="#" class="flex items-center space-x-2 mb-4">
+                    <div class="bg-brand-600 w-8 h-8 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-microphone-lines text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">DataAI</span>
+                </a>
+                <p class="text-gray-500 text-sm mb-4">Helping ambitious professionals master the art of the interview
+                    through accessible, advanced AI coaching.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-500 hover:text-white transition-colors"><i
+                            class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-white transition-colors"><i
+                            class="fab fa-linkedin"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-white transition-colors"><i
+                            class="fab fa-github"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-4">Product</h4>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li><a href="#" class="hover:text-brand-500 transition-colors">AI Mock Interviews</a></li>
+                    <li><a href="#" class="hover:text-brand-500 transition-colors">Career Paths</a></li>
+                    <li><a href="#" class="hover:text-brand-500 transition-colors">Pricing</a></li>
+                    <li><a href="#" class="hover:text-brand-500 transition-colors">Enterprise</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-4">Demo Pages</h4>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li><a href="/" class="hover:text-brand-500 transition-colors">Landing Page</a></li>
+                    <li><a href="/dashboard" class="hover:text-brand-500 transition-colors">Dashboard</a></li>
+                    <li><a href="/setup" class="hover:text-brand-500 transition-colors">Setup</a></li>
+                    <li><a href="/app" class="hover:text-brand-500 transition-colors">Interview Room</a></li>
+                    <li><a href="/feedback" class="hover:text-brand-500 transition-colors">Feedback</a></li>
+                    <li><a href="/questions" class="hover:text-brand-500 transition-colors">Question Bank</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-4">Newsletter</h4>
+                <p class="text-gray-500 text-sm mb-3">Get interview tips and platform updates in your inbox.</p>
+                <div class="flex">
+                    <input type="email" placeholder="Your email"
+                        class="bg-gray-800 border-none rounded-l-lg px-4 py-2 w-full text-white text-sm focus:ring-1 focus:ring-brand-500">
+                    <button
+                        class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-r-lg transition-colors"><i
+                            class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-400">
+                <p>&copy; 2026 DataAI. All rights reserved.</p>
+                <div class="flex justify-center space-x-4 mt-4 text-sm">
+                    <a href="/privacy" class="hover:text-white">Privacy Policy</a>
+                    <a href="/terms" class="hover:text-white">Terms of Service</a>
+                    <a href="/help" class="hover:text-white">Help Center</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

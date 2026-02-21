@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Bank - DataAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                        },
+                        dark: {
+                            800: '#1f2937',
+                            900: '#111827',
+                            950: '#030712',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="bg-dark-900 text-gray-100 h-screen flex overflow-hidden">
+    <script>
+        if (!localStorage.getItem('access_token')) {
+            window.location.href = '/login';
+        }
+    </script>
+
+    <!-- Sidebar (Reused) -->
+    <aside class="w-64 bg-dark-950 border-r border-gray-800 flex flex-col flex-shrink-0">
+        <div class="p-6 flex items-center space-x-3">
+            <a href="/dashboard" class="bg-brand-600 w-8 h-8 rounded-lg flex items-center justify-center">
+                <i class="fas fa-robot text-white"></i>
+            </a>
+            <span class="text-xl font-bold text-white">DataAI</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <div class="mb-4">
+                <p class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Main Menu</p>
+                <a href="/dashboard"
+                    class="flex items-center space-x-3 px-4 py-2 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                    <i class="fas fa-border-all w-5 text-center"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="#"
+                    class="flex items-center space-x-3 px-4 py-2 bg-brand-600/10 text-brand-500 rounded-lg transition-colors">
+                    <i class="fas fa-book-open w-5 text-center"></i>
+                    <span class="font-medium">Question Bank</span>
+                </a>
+                <a href="/setup"
+                    class="flex items-center space-x-3 px-4 py-2 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                    <i class="fas fa-video w-5 text-center"></i>
+                    <span class="font-medium">Mock Interviews</span>
+                </a>
+            </div>
+
+            <div>
+                <p class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">My Collection</p>
+                <a href="#"
+                    class="flex items-center justify-between px-4 py-2 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-bookmark w-5 text-center"></i>
+                        <span class="font-medium">Saved Questions</span>
+                    </div>
+                    <span class="text-xs bg-gray-800 px-2 py-0.5 rounded-full text-gray-500">12</span>
+                </a>
+                <a href="#"
+                    class="flex items-center space-x-3 px-4 py-2 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                    <i class="fas fa-history w-5 text-center"></i>
+                    <span class="font-medium">History</span>
+                </a>
+                <a href="#"
+                    class="flex items-center space-x-3 px-4 py-2 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                    <i class="fas fa-check-circle w-5 text-center"></i>
+                    <span class="font-medium">Mastered</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="p-4 mt-auto border-t border-gray-800">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-orange-200 border-2 border-gray-700 overflow-hidden">
+                    <img id="user-avatar" src="https://i.pravatar.cc/150?u=Alex" alt="User"
+                        class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="user-name" class="text-sm font-medium text-white truncate">Guest User</p>
+                    <p class="text-xs text-brand-500 truncate">Pro Member</p>
+                </div>
+                <button onclick="handleLogout()" title="Log Out"
+                    class="text-gray-500 hover:text-red-400 transition-colors">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Question Area -->
+    <main class="flex-1 flex flex-col min-w-0">
+        <!-- Header & Search -->
+        <header class="p-8 pb-4">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-white mb-1">Question Bank & Library</h1>
+                    <p class="text-gray-400 text-sm">Practice 2,000+ real interview questions from top tech companies.
+                    </p>
+                </div>
+                <button id="quick-session-btn"
+                    class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center transition-colors">
+                    <i class="fas fa-bolt mr-2"></i> Quick Session
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex space-x-4">
+                <div class="flex-1 relative">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-500"></i>
+                    <input type="text" placeholder="Search by title, keywords or company..."
+                        class="w-full bg-dark-950 border border-gray-800 text-white text-sm rounded-lg py-2.5 pl-10 pr-4 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                </div>
+                <select id="filter-company"
+                    class="bg-dark-950 border border-gray-800 text-gray-300 text-sm rounded-lg px-4 py-2.5 outline-none focus:ring-1 focus:ring-brand-500">
+                    <option>Company</option>
+                    <option>Google</option>
+                    <option>Meta</option>
+                    <option>Amazon</option>
+                </select>
+                <select id="filter-role"
+                    class="bg-dark-950 border border-gray-800 text-gray-300 text-sm rounded-lg px-4 py-2.5 outline-none focus:ring-1 focus:ring-brand-500">
+                    <option>Role</option>
+                    <option>Software Engineer</option>
+                    <option>Data Scientist</option>
+                    <option>AI Engineer</option>
+                </select>
+                <select id="filter-topic"
+                    class="bg-dark-950 border border-gray-800 text-gray-300 text-sm rounded-lg px-4 py-2.5 outline-none focus:ring-1 focus:ring-brand-500">
+                    <option>Topic</option>
+                    <option>ML Theory</option>
+                    <option>AI Theory</option>
+                    <option>System Design</option>
+                    <option>Stats</option>
+                    <option>Coding</option>
+                </select>
+                <button class="bg-dark-950 border border-gray-800 text-gray-400 hover:text-white p-2.5 rounded-lg">
+                    <i class="fas fa-filter"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Question Grid -->
+        <div class="flex-1 overflow-y-auto px-8 pb-8 flex space-x-6">
+
+            <!-- Cards Column -->
+            <div id="question-list" class="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 auto-rows-min">
+                <!-- Dynamic Content Loading -->
+            </div>
+
+            <!-- Right Detail Panel -->
+            <div id="detail-panel"
+                class="w-[35%] bg-dark-950 border border-gray-800 rounded-xl flex flex-col overflow-hidden hidden">
+                <div class="p-6 border-b border-gray-800 bg-gray-800/30">
+                    <div class="flex justify-between items-start mb-4">
+                        <span id="detail-difficulty"
+                            class="text-orange-400 text-xs font-bold uppercase tracking-wider">Medium Complexity</span>
+                        <i onclick="closeDetail()"
+                            class="fas fa-times text-gray-500 hover:text-white cursor-pointer"></i>
+                    </div>
+                    <h2 id="detail-title" class="text-2xl font-bold text-white mb-4">Select a question</h2>
+                    <p id="detail-desc" class="text-sm text-gray-400 leading-relaxed mb-6">
+                        Click on a question card to see details and study tips.
+                    </p>
+                    <div class="space-y-3">
+                        <button id="detail-practice-btn"
+                            class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-play-circle mr-2"></i> Practice this question
+                        </button>
+                    </div>
+                </div>
+                <div id="detail-tips-container" class="flex-1 overflow-y-auto p-6 bg-dark-900/50">
+                    <!-- Study points load here -->
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer Pagination (Floating) -->
+    <div
+        class="fixed bottom-0 left-64 right-0 p-4 border-t border-gray-800 bg-dark-900 flex justify-between items-center text-xs text-gray-500">
+        <span id="pagination-info">Showing 1-6 of 6 questions</span>
+        <div id="pagination-controls" class="flex space-x-2">
+            <button onclick="changePage(currentPage - 1)"
+                class="w-8 h-8 rounded border border-gray-800 hover:text-white flex items-center justify-center"><i
+                    class="fas fa-chevron-left"></i></button>
+            <div id="page-numbers" class="flex space-x-2">
+                <!-- Page numbers load here -->
+            </div>
+            <button onclick="changePage(currentPage + 1)"
+                class="w-8 h-8 rounded border border-gray-800 hover:text-white flex items-center justify-center"><i
+                    class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-white text-gray-800 border border-gray-200 shadow-xl rounded-xl px-5 py-3 text-sm font-medium transition-all duration-500 opacity-0 -translate-y-4 pointer-events-none max-w-xs">
+        <div id="toast-icon" class="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
+            <i id="toast-icon-i" class="fas fa-check text-xs text-white"></i>
+        </div>
+        <span id="toast-message">Done!</span>
+    </div>
+
+    <script>
+        const QUESTIONS_CORPUS = [
+            { id: 1, title: 'Bias-Variance Tradeoff', category: 'ML Theory', difficulty: 'Medium', likes: '1.2k', tips: 12, desc: 'Explain the tradeoff between bias and variance. How do regularization techniques like L1/L2 affect them?', study_points: ['Mathematical definition of Bias and Variance.', 'Overfitting vs Underfitting.', 'Regularization impact.'], company: 'Google', role: 'Machine Learning Engineer' },
+            { id: 2, title: 'SQL: Find the Second Highest Salary', category: 'Coding', difficulty: 'Easy', likes: '3.8k', tips: 45, desc: 'Write a SQL query to find the second highest salary from an Employee table.', study_points: ['OFFSET and LIMIT usage.', 'Subqueries vs Window functions.', 'Handling NULL cases.'], company: 'Meta', role: 'Data Scientist' },
+            { id: 3, title: 'Design a Recommendation System', category: 'System Design', difficulty: 'Hard', likes: '2.5k', tips: 28, desc: 'Design a scalable recommendation engine for an e-commerce platform like Amazon.', study_points: ['Collaborative Filtering vs Content-based.', 'Cold start problem.', 'Real-time vs Batch processing.'], company: 'Amazon', role: 'AI Engineer' },
+            { id: 4, title: 'Central Limit Theorem', category: 'Stats', difficulty: 'Medium', likes: '1.5k', tips: 8, desc: 'Explain the Central Limit Theorem and its significance in hypothesis testing.', study_points: ['Sampling distributions.', 'Impact of sample size.', 'P-values and power.'], company: 'Google', role: 'Data Scientist' },
+            { id: 5, title: 'Backpropagation from Scratch', category: 'AI Theory', difficulty: 'Hard', likes: '950', tips: 15, desc: 'Derive the equations for backpropagation in a simple MLP.', study_points: ['Chain rule of calculus.', 'Gradient descent updates.', 'Matrix dimensions.'], company: 'Meta', role: 'AI Engineer' },
+            { id: 6, title: 'Random Forest vs XGBoost', category: 'ML Theory', difficulty: 'Medium', likes: '2.1k', tips: 19, desc: 'Compare bagging and boosting ensembles.', study_points: ['Parallel vs Sequential trees.', 'Handling outliers.', 'Ensemble diversity.'], company: 'Amazon', role: 'Machine Learning Engineer' }
+        ];
+
+        let filteredQuestions = [...QUESTIONS_CORPUS];
+        let activeQuestionId = null;
+        let currentPage = 1;
+        const pageSize = 4;
+
+        function loadProfile() {
+            const userStr = localStorage.getItem('user');
+            if (userStr) {
+                try {
+                    const user = JSON.parse(userStr);
+                    document.getElementById('user-name').textContent = user.full_name || user.email.split('@')[0];
+                    if (user.avatar_url) {
+                        document.getElementById('user-avatar').src = user.avatar_url;
+                    }
+                } catch (e) { console.error("Error parsing user profile", e); }
+            }
+        }
+
+        function selectQuestion(id) {
+            activeQuestionId = id;
+            const q = QUESTIONS_CORPUS.find(item => item.id === id);
+            const panel = document.getElementById('detail-panel');
+
+            document.getElementById('detail-title').textContent = q.title;
+            document.getElementById('detail-desc').textContent = q.desc;
+            document.getElementById('detail-difficulty').textContent = `${q.difficulty} Complexity`;
+
+            const tipsContainer = document.getElementById('detail-tips-container');
+            tipsContainer.innerHTML = `
+                <h3 class="text-white font-bold mb-4">Key Study Points</h3>
+                <ul class="space-y-2 mb-6">
+                    ${q.study_points.map(p => `
+                        <li class="flex items-start text-xs text-gray-400">
+                            <i class="fas fa-check-circle text-brand-500 mt-0.5 mr-2"></i>
+                            ${p}
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+
+            document.getElementById('detail-practice-btn').onclick = () => {
+                localStorage.setItem('selected_role', 'Data Scientist'); // Default for now
+                window.location.href = '/app';
+            }
+
+            panel.classList.remove('hidden');
+            renderQuestions();
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-panel').classList.add('hidden');
+            activeQuestionId = null;
+            renderQuestions();
+        }
+
+        function renderQuestions() {
+            const list = document.getElementById('question-list');
+            const startIndex = (currentPage - 1) * pageSize;
+            const paginatedItems = filteredQuestions.slice(startIndex, startIndex + pageSize);
+
+            list.innerHTML = paginatedItems.map(q => `
+                <div onclick="selectQuestion(${q.id})" class="bg-dark-950 border ${activeQuestionId === q.id ? 'border-brand-500 bg-brand-600/10' : 'border-gray-800'} rounded-xl p-5 hover:border-gray-600 transition-colors cursor-pointer group relative">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex space-x-2">
+                            <span class="${q.difficulty === 'Easy' ? 'bg-green-500/10 text-green-500' : q.difficulty === 'Medium' ? 'bg-yellow-500/10 text-yellow-500' : 'bg-red-500/10 text-red-500'} text-[10px] font-bold px-2 py-0.5 rounded uppercase">${q.difficulty}</span>
+                            <span class="bg-gray-800 text-gray-400 text-[10px] font-bold px-2 py-0.5 rounded uppercase">${q.category}</span>
+                        </div>
+                        <i class="fas fa-bookmark ${activeQuestionId === q.id ? 'text-brand-500' : 'text-gray-600'} hover:text-brand-500"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-lg mb-4 leading-tight group-hover:text-brand-400 transition-colors">${q.title}</h3>
+                    <div class="flex items-center space-x-4 text-xs text-gray-500">
+                        <span class="flex items-center"><i class="fas fa-thumbs-up mr-1 text-orange-400"></i> ${q.likes}</span>
+                        <span class="flex items-center"><i class="fas fa-comment mr-1"></i> ${q.tips} Tips</span>
+                    </div>
+                </div>
+            `).join('');
+
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const total = filteredQuestions.length;
+            const totalPages = Math.ceil(total / pageSize) || 1;
+            const start = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+            const end = Math.min(currentPage * pageSize, total);
+
+            document.getElementById('pagination-info').textContent = `Showing ${start}-${end} of ${total} questions`;
+
+            const pageNumbers = document.getElementById('page-numbers');
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `
+                    <button onclick="changePage(${i})" class="w-8 h-8 rounded ${currentPage === i ? 'bg-brand-600 text-white font-bold' : 'border border-gray-800 text-gray-400 hover:text-white'} flex items-center justify-center transition-colors">
+                        ${i}
+                    </button>
+                `;
+            }
+            pageNumbers.innerHTML = html;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredQuestions.length / pageSize) || 1;
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderQuestions();
+        }
+
+        function handleFilter() {
+            const searchTerm = document.querySelector('input[placeholder*="Search"]').value.toLowerCase();
+            const company = document.getElementById('filter-company').value;
+            const role = document.getElementById('filter-role').value;
+            const topic = document.getElementById('filter-topic').value;
+
+            filteredQuestions = QUESTIONS_CORPUS.filter(q => {
+                const matchesSearch = q.title.toLowerCase().includes(searchTerm) || q.desc.toLowerCase().includes(searchTerm);
+                const matchesCompany = company === 'Company' || q.company === company;
+                const matchesRole = role === 'Role' || q.role === role;
+                const matchesTopic = topic === 'Topic' || q.category === topic;
+                return matchesSearch && matchesCompany && matchesRole && matchesTopic;
+            });
+
+            currentPage = 1;
+            renderQuestions();
+        }
+
+        document.getElementById('quick-session-btn').onclick = () => {
+            const randomQ = QUESTIONS_CORPUS[Math.floor(Math.random() * QUESTIONS_CORPUS.length)];
+            selectQuestion(randomQ.id);
+            showToast('Randomized session started!', 'success');
+        };
+
+        // Event Listeners
+        document.querySelector('input[placeholder*="Search"]').addEventListener('input', handleFilter);
+        document.querySelectorAll('select').forEach(s => s.addEventListener('change', handleFilter));
+
+        loadProfile();
+        renderQuestions();
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const iconI = document.getElementById('toast-icon-i');
+            document.getElementById('toast-message').textContent = message;
+            icon.className = type === 'success'
+                ? 'flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center'
+                : 'flex-shrink-0 w-6 h-6 rounded-full bg-red-500 flex items-center justify-center';
+            iconI.className = type === 'success' ? 'fas fa-check text-xs text-white' : 'fas fa-times text-xs text-white';
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            showToast('Logged out successfully!', 'success');
+            setTimeout(() => { window.location.href = '/'; }, 1500);
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Center - InterviewAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { brand: { 600: '#2563eb' } }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+    <div class="max-w-3xl mx-auto px-4 py-12">
+        <h1 class="text-3xl font-bold mb-6">Help Center</h1>
+
+        <div class="space-y-6">
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                <h3 class="font-bold text-lg mb-2">How does the AI interview work?</h3>
+                <p class="text-gray-600">Our AI acts as the interviewer, asking you questions based on your selected
+                    role. It listens to your answers (or reads your text) and provides real-time feedback on your
+                    content and delivery.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                <h3 class="font-bold text-lg mb-2">Is my data private?</h3>
+                <p class="text-gray-600">Yes, your interview transcripts and feedback are private to your account. We do
+                    not share your personal practice data with third parties.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                <h3 class="font-bold text-lg mb-2">How can I reset my password?</h3>
+                <p class="text-gray-600">Currently, please contact support to reset your password. We are working on an
+                    automated reset feature.</p>
+            </div>
+        </div>
+
+        <div class="mt-12 pt-6 border-t border-gray-200">
+            <a href="/" class="text-brand-600 hover:underline">&larr; Back to Home</a>
+        </div>
+    </div>
+</body>
+
+</html>

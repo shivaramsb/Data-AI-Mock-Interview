@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        dark: { 800: '#1f2937', 900: '#111827', 950: '#030712' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        #code-editor {
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            caret-color: #60a5fa;
+            tab-size: 4;
+            resize: none;
+        }
+
+        /* Transcript bubbles */
+        .bubble-ai {
+            background: rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 0 12px 12px 12px;
+        }
+
+        .bubble-user {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            border-radius: 12px 0 12px 12px;
+        }
+
+        /* Speaking pulse ring */
+        @keyframes speakPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 0 12px rgba(59, 130, 246, 0);
+            }
+        }
+
+        .speaking-ring {
+            animation: speakPulse 1.2s ease-in-out infinite;
+        }
+
+        /* Waveform bars */
+        @keyframes wave {
+
+            0%,
+            100% {
+                transform: scaleY(0.4);
+            }
+
+            50% {
+                transform: scaleY(1.0);
+            }
+        }
+
+        .wave-bar {
+            width: 3px;
+            background: #3b82f6;
+            border-radius: 2px;
+            animation: wave 0.9s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+
+        .wave-bar:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .wave-bar:nth-child(3) {
+            animation-delay: 0.30s;
+        }
+
+        .wave-bar:nth-child(4) {
+            animation-delay: 0.45s;
+        }
+
+        .wave-bar:nth-child(5) {
+            animation-delay: 0.60s;
+        }
+
+        /* Stage progress */
+        .stage-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #374151;
+            transition: all 0.3s;
+        }
+
+        .stage-dot.done {
+            background: #22c55e;
+        }
+
+        .stage-dot.current {
+            background: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Audio live bar */
+        .mic-bar {
+            width: 3px;
+            border-radius: 2px;
+            background: #3b82f6;
+            min-height: 3px;
+            transition: height 0.05s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        /* Listening pulse on button */
+        @keyframes listenPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+            }
+        }
+
+        .listening-pulse {
+            animation: listenPulse 1s ease-in-out infinite;
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #3b82f6;
+            color: #fff;
+        }
+
+        .tab-inactive {
+            border-bottom: 2px solid transparent;
+            color: #6b7280;
+        }
+
+        #user-pip video {
+            transform: scaleX(-1);
+        }
+
+        /* Finish btn gradient */
+        .finish-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .finish-btn:hover {
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.5);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body class="bg-dark-950 text-gray-100 h-screen flex flex-col">
+    <script>
+        if (!localStorage.getItem('access_token')) window.location.href = '/login';
+    </script>
+
+    <!-- ═══════════ HEADER ═══════════ -->
+    <header class="h-14 border-b border-gray-800 bg-dark-900 flex items-center justify-between px-5 flex-shrink-0 z-30">
+        <!-- Left: Logo + Title + Timer -->
+        <div class="flex items-center gap-4">
+            <a href="/dashboard"
+                class="bg-brand-600 w-8 h-8 rounded-lg flex items-center justify-center shadow-lg shadow-brand-600/30 flex-shrink-0">
+                <i class="fas fa-robot text-white text-sm"></i>
+            </a>
+            <div>
+                <p class="font-bold text-sm text-white leading-none" id="header-role">DataAI Interview</p>
+                <p class="text-[10px] text-gray-500 mt-0.5" id="header-subtitle">Loading session...</p>
+            </div>
+            <div class="h-5 w-px bg-gray-800 mx-1"></div>
+            <!-- Timer -->
+            <div
+                class="bg-blue-900/30 text-blue-400 px-3 py-1.5 rounded-lg text-xs font-mono flex items-center gap-2 border border-blue-500/20">
+                <i class="far fa-clock text-[10px]"></i>
+                <span id="timer-display">00:00</span>
+            </div>
+            <!-- Stage Progress -->
+            <div class="hidden md:flex items-center gap-2">
+                <span class="text-[10px] text-gray-600 uppercase tracking-wider">Stage</span>
+                <div class="flex items-center gap-1.5" id="stage-dots"></div>
+                <span id="stage-label" class="text-[10px] text-brand-400 font-semibold ml-1">Intro</span>
+            </div>
+        </div>
+
+        <!-- Right: Status + Controls -->
+        <div class="flex items-center gap-3">
+            <div id="connection-status"
+                class="hidden md:flex items-center gap-1.5 text-xs text-green-400 font-semibold">
+                <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span> LIVE
+            </div>
+            <!-- Mute toggle -->
+            <button id="header-mute-btn" onclick="toggleMic()"
+                class="w-8 h-8 rounded-lg bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition-colors"
+                title="Toggle Microphone">
+                <i class="fas fa-microphone text-sm"></i>
+            </button>
+            <!-- Video toggle -->
+            <button id="header-video-btn" onclick="toggleCamera()"
+                class="w-8 h-8 rounded-lg bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition-colors"
+                title="Toggle Camera">
+                <i class="fas fa-video text-sm"></i>
+            </button>
+            <!-- Finish -->
+            <button id="finish-btn"
+                class="finish-btn text-white text-xs font-bold px-4 py-2 rounded-lg transition-all flex items-center gap-2">
+                <i class="fas fa-flag-checkered"></i>
+                Finish
+            </button>
+            <!-- User Avatar -->
+            <div class="w-8 h-8 rounded-full border-2 border-gray-700 overflow-hidden flex-shrink-0">
+                <div id="header-avatar"
+                    class="w-full h-full flex items-center justify-center bg-brand-600 text-white text-xs font-bold">A
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════ MAIN ═══════════ -->
+    <main class="flex-1 flex min-h-0">
+
+        <!-- ── LEFT: AI Video + Transcript ── -->
+        <div class="flex-1 flex flex-col min-w-0 border-r border-gray-800 bg-black relative">
+
+            <!-- AI Interviewer Area -->
+            <div class="flex-1 relative overflow-hidden bg-gray-950 flex items-center justify-center">
+
+                <!-- AI Avatar (gradient circle with animated ring when speaking) -->
+                <div class="flex flex-col items-center gap-4">
+                    <div id="ai-avatar-ring" class="relative">
+                        <div
+                            class="w-32 h-32 rounded-full bg-gradient-to-br from-brand-600 to-purple-700 flex items-center justify-center shadow-2xl">
+                            <i class="fas fa-user-tie text-white text-5xl"></i>
+                        </div>
+                        <!-- Speaking wave ring -->
+                        <div id="speaking-ring"
+                            class="absolute inset-0 rounded-full border-2 border-brand-500 opacity-0 transition-opacity duration-300">
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-white font-bold text-lg" id="interviewer-name">Sarah</p>
+                        <p class="text-gray-400 text-sm" id="interviewer-title">Sr. Engineering Manager · AI Interviewer
+                        </p>
+                    </div>
+
+                    <!-- Live waveform (visible when AI speaking) -->
+                    <div id="ai-waveform" class="flex items-end gap-1 h-8 opacity-0 transition-opacity duration-300">
+                        <div class="wave-bar h-4"></div>
+                        <div class="wave-bar h-7"></div>
+                        <div class="wave-bar h-5"></div>
+                        <div class="wave-bar h-8"></div>
+                        <div class="wave-bar h-4"></div>
+                    </div>
+                </div>
+
+                <!-- Question chip overlaid at top -->
+                <div id="question-chip" class="absolute top-4 left-4 right-4 hidden">
+                    <div
+                        class="bg-dark-900/90 backdrop-blur-md border border-gray-700 rounded-xl px-4 py-3 flex items-start gap-3">
+                        <i class="fas fa-question-circle text-brand-400 mt-0.5 flex-shrink-0"></i>
+                        <p id="current-question-text" class="text-sm text-white leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- User PiP -->
+                <div id="user-pip"
+                    class="absolute bottom-4 right-4 w-44 h-32 bg-dark-900 rounded-xl overflow-hidden border-2 border-gray-700 shadow-2xl z-10 group cursor-pointer"
+                    title="Your camera">
+                    <video id="pip-video" autoplay muted playsinline
+                        class="w-full h-full object-cover opacity-0 transition-opacity duration-500"></video>
+                    <!-- Fallback when no camera -->
+                    <div id="pip-fallback"
+                        class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900">
+                        <div id="pip-avatar"
+                            class="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center text-white font-bold text-sm mb-1">
+                            A</div>
+                        <p id="pip-name" class="text-[10px] text-gray-400">You</p>
+                    </div>
+                    <!-- PiP name tag -->
+                    <div
+                        class="absolute bottom-1.5 left-2 bg-black/70 backdrop-blur-sm px-1.5 py-0.5 rounded text-[9px] text-white flex items-center gap-1">
+                        <span id="pip-status-dot" class="w-1.5 h-1.5 bg-green-400 rounded-full"></span>
+                        <span id="pip-label">You</span>
+                    </div>
+                    <!-- Mic bars in PiP -->
+                    <div id="pip-mic-bars" class="absolute bottom-1.5 right-2 hidden items-end gap-0.5 h-4">
+                    </div>
+                </div>
+
+                <!-- AI Speaking indicator overlay -->
+                <div id="ai-speaking-indicator"
+                    class="absolute bottom-4 left-4 bg-black/70 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full flex items-center gap-2 hidden">
+                    <div class="flex items-end gap-0.5 h-3">
+                        <div class="wave-bar h-2" style="animation-duration:0.7s"></div>
+                        <div class="wave-bar h-3" style="animation-duration:0.7s;animation-delay:0.1s"></div>
+                        <div class="wave-bar h-2" style="animation-duration:0.7s;animation-delay:0.2s"></div>
+                    </div>
+                    <span class="text-[10px] font-bold text-white tracking-wider">SPEAKING</span>
+                </div>
+            </div>
+
+            <!-- Transcript Panel -->
+            <div class="flex flex-col bg-dark-900 border-t border-gray-800" style="height:220px; min-height:180px;">
+                <!-- Header -->
+                <div
+                    class="px-5 py-2 border-b border-gray-800/50 flex justify-between items-center bg-dark-950/60 flex-shrink-0">
+                    <div class="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        <i class="fas fa-align-left text-brand-500"></i>
+                        Live Transcript
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <!-- Live mic bar visualizer -->
+                        <div id="mic-viz" class="hidden items-end gap-0.5 h-4 mr-2">
+                            <!-- bars injected by JS -->
+                        </div>
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                        <span class="text-[9px] text-gray-500 uppercase font-bold">Real-time</span>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div id="transcript-box" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
+                    <div class="text-gray-500 text-xs italic text-center pt-2">Initializing interview session...</div>
+                </div>
+
+                <!-- Controls bar -->
+                <div
+                    class="px-4 py-3 border-t border-gray-800/50 flex items-center justify-center gap-6 bg-dark-950 flex-shrink-0">
+                    <button id="mute-btn" onclick="toggleMic()"
+                        class="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition-all"
+                        title="Toggle mic">
+                        <i class="fas fa-microphone text-sm"></i>
+                    </button>
+                    <button id="video-btn" onclick="toggleCamera()"
+                        class="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition-all"
+                        title="Toggle camera">
+                        <i class="fas fa-video text-sm"></i>
+                    </button>
+
+                    <!-- Push to Talk -->
+                    <button id="mic-btn"
+                        class="bg-brand-600 hover:bg-brand-500 text-white px-7 py-2.5 rounded-full font-bold flex items-center gap-2.5 shadow-lg shadow-brand-500/25 transition-all hover:scale-105 active:scale-95 text-sm">
+                        <i class="fas fa-microphone"></i>
+                        <span>Push to Talk</span>
+                    </button>
+
+                    <button onclick="skipQuestion()"
+                        class="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition-all"
+                        title="Skip question">
+                        <i class="fas fa-forward text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── RIGHT: Editor + Notes ── -->
+        <div class="flex flex-col bg-[#1e1e1e]" style="width:42%;min-width:300px;">
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-800 bg-dark-950 flex-shrink-0">
+                <button id="tab-editor" onclick="switchTab('editor')"
+                    class="tab-active px-5 py-3 text-xs font-semibold flex items-center gap-2 transition-all">
+                    <i class="fas fa-code text-brand-400"></i> Coding Editor
+                </button>
+                <button id="tab-notes" onclick="switchTab('notes')"
+                    class="tab-inactive px-5 py-3 text-xs font-semibold flex items-center gap-2 transition-all hover:text-gray-300">
+                    <i class="fas fa-sticky-note text-yellow-500"></i> Notes
+                </button>
+                <button id="tab-hints" onclick="switchTab('hints')"
+                    class="tab-inactive px-5 py-3 text-xs font-semibold flex items-center gap-2 transition-all hover:text-gray-300">
+                    <i class="fas fa-lightbulb text-orange-400"></i> Hints
+                </button>
+            </div>
+
+            <!-- CODING EDITOR panel -->
+            <div id="panel-editor" class="flex flex-col flex-1 min-h-0">
+                <!-- Language bar -->
+                <div
+                    class="px-4 py-2 border-b border-gray-700/50 flex justify-between items-center bg-[#1e1e1e] flex-shrink-0">
+                    <div class="flex items-center gap-3">
+                        <span class="text-[10px] text-gray-600 uppercase font-bold">Lang</span>
+                        <select id="lang-select"
+                            class="bg-gray-800 text-gray-300 text-xs rounded-lg border border-gray-700 py-1 px-2 focus:ring-1 focus:ring-brand-500 outline-none">
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python 3</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                            <option value="typescript">TypeScript</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="clearEditor()" class="text-gray-600 hover:text-gray-400 text-xs" title="Clear">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                        <button onclick="copyCode()" class="text-gray-600 hover:text-gray-400 text-xs" title="Copy">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Line numbers + editor -->
+                <div class="flex flex-1 min-h-0 overflow-hidden">
+                    <div id="line-numbers"
+                        class="select-none text-right pr-3 pl-3 pt-4 text-xs text-gray-700 bg-[#1a1a1a] border-r border-gray-800/50 leading-[1.7] font-mono overflow-hidden flex-shrink-0"
+                        style="min-width:36px">
+                        1
+                    </div>
+                    <textarea id="code-editor"
+                        class="flex-1 bg-[#1e1e1e] text-gray-300 p-4 outline-none border-none leading-[1.7] overflow-auto"
+                        spellcheck="false" oninput="syncLineNumbers()" onkeydown="handleEditorKey(event)"
+                        placeholder="// Write your solution here..."></textarea>
+                </div>
+
+                <!-- Run / submit footer -->
+                <div
+                    class="px-4 py-3 border-t border-gray-800 bg-dark-950 flex items-center justify-between flex-shrink-0">
+                    <span id="editor-char-count" class="text-[10px] text-gray-600">0 chars</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="runCode()" id="run-btn"
+                            class="bg-green-700 hover:bg-green-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all shadow-lg shadow-green-900/30">
+                            <i class="fas fa-play"></i> Run Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOTES panel (hidden by default) -->
+            <div id="panel-notes" class="hidden flex-col flex-1 min-h-0">
+                <div
+                    class="px-4 py-2 border-b border-gray-700/50 flex justify-between items-center bg-[#1e1e1e] flex-shrink-0">
+                    <span class="text-[10px] text-gray-600 uppercase font-bold">Interview Notes</span>
+                    <span class="text-[10px] text-gray-600" id="notes-saved">Auto-saved</span>
+                </div>
+                <textarea id="notes-editor"
+                    class="flex-1 bg-[#1e1e1e] text-gray-300 p-4 text-sm outline-none border-none leading-relaxed resize-none"
+                    placeholder="Jot down concepts, follow-up points, key terms...&#10;&#10;• Use bullet points&#10;• Write down things to revisit&#10;• Capture interviewer feedback"
+                    oninput="saveNotes()"></textarea>
+            </div>
+
+            <!-- HINTS panel (hidden by default) -->
+            <div id="panel-hints" class="hidden flex-col flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
+                <div class="bg-dark-900 rounded-xl border border-gray-800 p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-lightbulb text-yellow-400 text-sm"></i>
+                        <span class="text-sm font-semibold text-white">Answer Framework</span>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed">Use the <span class="text-white font-medium">STAR
+                            method</span> for behavioral questions: <strong class="text-brand-400">S</strong>ituation ·
+                        <strong class="text-brand-400">T</strong>ask · <strong class="text-brand-400">A</strong>ction ·
+                        <strong class="text-brand-400">R</strong>esult
+                    </p>
+                </div>
+                <div class="bg-dark-900 rounded-xl border border-gray-800 p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-clock text-brand-400 text-sm"></i>
+                        <span class="text-sm font-semibold text-white">Time Management</span>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed">Think out loud before coding. Spend 2-3 minutes
+                        clarifying constraints. Aim for a brute-force first, then optimize.</p>
+                </div>
+                <div class="bg-dark-900 rounded-xl border border-gray-800 p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-code text-green-400 text-sm"></i>
+                        <span class="text-sm font-semibold text-white">Code Quality Tips</span>
+                    </div>
+                    <ul class="text-xs text-gray-400 space-y-1 leading-relaxed">
+                        <li>• Name variables descriptively</li>
+                        <li>• Handle edge cases (null, empty, overflow)</li>
+                        <li>• Comment your logic clearly</li>
+                        <li>• State time/space complexity at the end</li>
+                    </ul>
+                </div>
+                <div id="role-hint-card" class="bg-dark-900 rounded-xl border border-brand-600/20 p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <span class="text-sm font-semibold text-white" id="role-hint-title">Role Tip</span>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed" id="role-hint-text">Loading role-specific tips...
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ═══════════ FINISH MODAL ═══════════ -->
+    <div id="finish-modal"
+        class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-dark-900 border border-gray-800 rounded-2xl p-8 max-w-md w-full shadow-2xl text-center">
+            <div class="w-16 h-16 bg-brand-600/20 rounded-full flex items-center justify-center mx-auto mb-5">
+                <i class="fas fa-flag-checkered text-brand-400 text-2xl"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">End Interview?</h2>
+            <p class="text-gray-400 text-sm mb-2">Your session will be saved and AI feedback will be generated.</p>
+            <div class="bg-dark-950 rounded-xl p-4 mb-6 text-left space-y-2">
+                <div class="flex justify-between text-xs">
+                    <span class="text-gray-500">Role</span>
+                    <span class="text-white font-medium" id="modal-role">—</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <span class="text-gray-500">Duration</span>
+                    <span class="text-white font-medium" id="modal-duration">—</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <span class="text-gray-500">Exchanges</span>
+                    <span class="text-white font-medium" id="modal-exchanges">—</span>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeModal()"
+                    class="flex-1 py-3 border border-gray-700 hover:border-gray-500 text-gray-400 hover:text-white rounded-xl text-sm font-medium transition-all">
+                    Continue Interview
+                </button>
+                <button onclick="confirmFinish()" id="confirm-finish-btn"
+                    class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
+                    <i class="fas fa-save"></i> Save & Finish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-white text-gray-800 border border-gray-200 shadow-xl rounded-xl px-5 py-3 text-sm font-medium transition-all duration-500 opacity-0 -translate-y-4 pointer-events-none max-w-xs">
+        <div id="toast-icon" class="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
+            <i id="toast-icon-i" class="fas fa-check text-xs text-white"></i>
+        </div>
+        <span id="toast-message">Done!</span>
+    </div>
+
+    <script>
+        // ─── Role-specific hints ─────────────────────────────────
+        const ROLE_HINTS = {
+            'Data Scientist': 'Brush up on statistics, ML fundamentals, and SQL. Expect probability puzzles, hypothesis testing, and a modeling case study.',
+            'AI Engineer': 'Focus on LLM integration, prompt engineering, and vector databases. Be ready to discuss RAG architectures and latent space concepts.',
+            'ML Engineer': 'Expect model evaluation (Precision/Recall/F1), feature engineering, and deployment strategy questions. Know your loss functions and gradient descent variants.',
+            'AI Researcher': 'Deep dive into paper implementations, transformer architectures, and optimization theory. Be ready for whiteboard math on backpropagation.',
+            'Data Engineer': 'Deep knowledge of ETL pipelines, distributed systems (Spark/Flink), and data modeling (Stars/Snowflake). Know your CAP theorem.',
+            'MLOps Engineer': 'Focus on model monitoring, drift detection, CI/CD for ML, and infrastructure as code (Terraform/K8s). Discussion on feature stores is likely.',
+            'Data Analyst': 'Master SQL window functions, A/B testing methodology, and data visualization best practices. Expect questions on deriving business insights.',
+        };
+
+        const STACK_HINTS = {
+            'GenAI & LLMs': 'Expect questions on Temperature, Top-P, RAG chunking strategies, and Vector Indexing (FAISS/HNSW).',
+            'Modern Data Stack': 'Focus on dbt modeling, Snowflake micro-partitions, and Airflow DAG optimization.',
+            'MLOps': 'Be ready to discuss Drift detection, Model versioning (MLflow), and CI/CD for model weights.',
+            'Computer Vision/NLP': 'Review CNN architectures, Attention mechanisms, and Transfer Learning fine-tuning best practices.'
+        };
+        const STAGE_LABELS = ['Intro', 'Technical', 'Design', 'Behavioral', 'Closing'];
+
+        // ─── User Profile ─────────────────────────────────────────
+        let userName = 'User';
+        function loadProfile() {
+            const raw = localStorage.getItem('user');
+            const profile = JSON.parse(localStorage.getItem('profile') || '{}');
+            let name = profile.name || '';
+            if (raw) {
+                const u = JSON.parse(raw);
+                if (!name) name = u.user_metadata?.full_name || u.email?.split('@')[0] || 'User';
+            }
+            userName = name;
+            const initials = name.trim().split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2) || '?';
+            const photoUrl = profile.photo || null;
+            const avatarEl = document.getElementById('header-avatar');
+            const pipAv = document.getElementById('pip-avatar');
+            if (avatarEl) {
+                if (photoUrl) avatarEl.innerHTML = `<img src="${photoUrl}" class="w-full h-full object-cover">`;
+                else avatarEl.textContent = initials;
+            }
+            if (pipAv) {
+                if (photoUrl) pipAv.innerHTML = `<img src="${photoUrl}" class="w-full h-full object-cover rounded-full">`;
+                else pipAv.textContent = initials;
+            }
+            const pipLabel = document.getElementById('pip-label');
+            if (pipLabel) pipLabel.textContent = name.split(' ')[0] || 'You';
+        }
+
+        // ─── Session Context ──────────────────────────────────────
+        let sessionRole = 'Software Engineer';
+        let sessionExperience = 'Mid-Level';
+        let sessionStack = 'General';
+
+        function loadSessionContext() {
+            const saved = localStorage.getItem('currentInterview');
+            if (saved) {
+                const d = JSON.parse(saved);
+                sessionRole = d.role || 'Software Engineer';
+                sessionExperience = d.experience || 'Mid-Level';
+                sessionStack = d.tech_stack || 'General';
+            }
+            const el = document.getElementById('header-role');
+            const sub = document.getElementById('header-subtitle');
+            if (el) el.textContent = sessionRole + ' Interview';
+            if (sub) sub.textContent = `${sessionExperience} · ${sessionStack}`;
+
+            // Role & Stack hint
+            const rHint = ROLE_HINTS[sessionRole] || 'Focus on your core strengths and structure your answers.';
+            const sHint = STACK_HINTS[sessionStack] || '';
+            const hintTitle = document.getElementById('role-hint-title');
+            const hintText = document.getElementById('role-hint-text');
+            if (hintTitle) hintTitle.textContent = sessionStack !== 'General' ? `${sessionStack} Focus` : `${sessionRole} Tip`;
+            if (hintText) hintText.innerHTML = `<span class="text-white">${rHint}</span><br><br><span class="text-brand-400 font-medium">${sHint}</span>`;
+
+            // Modal role
+            setText('modal-role', `${sessionRole} (${sessionStack})`);
+        }
+
+        // ─── Stage Progress ───────────────────────────────────────
+        let currentStage = 0;
+        function initStageDots() {
+            const container = document.getElementById('stage-dots');
+            if (!container) return;
+            container.innerHTML = STAGE_LABELS.map((s, i) => {
+                let cls = 'stage-dot';
+                if (i < currentStage) cls += ' done';
+                else if (i === currentStage) cls += ' current';
+                return `<div class="${cls}" title="${s}"></div>`;
+            }).join('');
+        }
+        function advanceStage() {
+            if (currentStage < STAGE_LABELS.length - 1) {
+                currentStage++;
+                initStageDots();
+                setText('stage-label', STAGE_LABELS[currentStage]);
+            }
+        }
+
+        // ─── Timer ────────────────────────────────────────────────
+        let interviewStartTime = Date.now();
+        function startTimer() {
+            setInterval(() => {
+                const elapsed = Math.floor((Date.now() - interviewStartTime) / 1000);
+                const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                const s = String(elapsed % 60).padStart(2, '0');
+                setText('timer-display', m + ':' + s);
+            }, 1000);
+        }
+
+        // ─── Camera ───────────────────────────────────────────────
+        let cameraStream = null;
+        let micMuted = false;
+        let videoMuted = false;
+        let audioCtx = null;
+        let analyser = null;
+        let animId = null;
+
+        async function initCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                const video = document.getElementById('pip-video');
+                const fallback = document.getElementById('pip-fallback');
+                video.srcObject = cameraStream;
+                video.classList.remove('opacity-0');
+                if (fallback) fallback.classList.add('hidden');
+                startMicVisualizer(cameraStream);
+                document.getElementById('connection-status').classList.remove('hidden');
+            } catch (e) {
+                console.warn('Camera access denied:', e);
+            }
+        }
+
+        function toggleMic() {
+            micMuted = !micMuted;
+            if (cameraStream) {
+                cameraStream.getAudioTracks().forEach(t => { t.enabled = !micMuted; });
+            }
+            const icon1 = document.querySelector('#mute-btn i');
+            const icon2 = document.querySelector('#header-mute-btn i');
+            const cls = micMuted ? 'fa-microphone-slash' : 'fa-microphone';
+            const color = micMuted ? 'text-red-400' : 'text-gray-400';
+            [icon1, icon2].forEach(i => { if (i) { i.className = 'fas ' + cls + ' text-sm'; } });
+            ['mute-btn', 'header-mute-btn'].forEach(id => {
+                const b = document.getElementById(id);
+                if (b) b.classList.toggle('bg-red-900/40', micMuted);
+            });
+            showToast(micMuted ? 'Microphone muted' : 'Microphone on', micMuted ? 'error' : 'success');
+        }
+
+        function toggleCamera() {
+            videoMuted = !videoMuted;
+            if (cameraStream) {
+                cameraStream.getVideoTracks().forEach(t => { t.enabled = !videoMuted; });
+            }
+            const icon1 = document.querySelector('#video-btn i');
+            const icon2 = document.querySelector('#header-video-btn i');
+            const cls = videoMuted ? 'fa-video-slash' : 'fa-video';
+            [icon1, icon2].forEach(i => { if (i) i.className = 'fas ' + cls + ' text-sm'; });
+            ['video-btn', 'header-video-btn'].forEach(id => {
+                const b = document.getElementById(id);
+                if (b) b.classList.toggle('bg-red-900/40', videoMuted);
+            });
+            const pipVideo = document.getElementById('pip-video');
+            const pipFb = document.getElementById('pip-fallback');
+            if (pipVideo) pipVideo.classList.toggle('opacity-0', videoMuted);
+            if (pipFb) pipFb.classList.toggle('hidden', !videoMuted);
+        }
+
+        function startMicVisualizer(stream) {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const src = audioCtx.createMediaStreamSource(stream);
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 32;
+                src.connect(analyser);
+
+                const viz = document.getElementById('mic-viz');
+                const pipBars = document.getElementById('pip-mic-bars');
+                if (viz) {
+                    viz.innerHTML = Array.from({ length: 8 }, () => '<div class="mic-bar" style="height:3px"></div>').join('');
+                    viz.classList.remove('hidden'); viz.classList.add('flex');
+                }
+                if (pipBars) {
+                    pipBars.innerHTML = Array.from({ length: 5 }, () => '<div class="mic-bar" style="height:2px;width:2px"></div>').join('');
+                    pipBars.classList.remove('hidden'); pipBars.classList.add('flex');
+                }
+                const bars = viz ? viz.querySelectorAll('.mic-bar') : [];
+                const pbars = pipBars ? pipBars.querySelectorAll('.mic-bar') : [];
+                function draw() {
+                    animId = requestAnimationFrame(draw);
+                    const data = new Uint8Array(analyser.frequencyBinCount);
+                    analyser.getByteFrequencyData(data);
+                    bars.forEach((b, i) => { b.style.height = Math.max(3, (data[i] || 0) / 255 * 16) + 'px'; });
+                    pbars.forEach((b, i) => { b.style.height = Math.max(2, (data[i] || 0) / 255 * 12) + 'px'; });
+                }
+                draw();
+            } catch (e) { console.warn('Visualizer error:', e); }
+        }
+
+        // ─── Tabs ─────────────────────────────────────────────────
+        function switchTab(tab) {
+            ['editor', 'notes', 'hints'].forEach(t => {
+                const btn = document.getElementById('tab-' + t);
+                const panel = document.getElementById('panel-' + t);
+                if (t === tab) {
+                    btn.className = 'tab-active px-5 py-3 text-xs font-semibold flex items-center gap-2 transition-all';
+                    panel.classList.remove('hidden');
+                    panel.classList.add('flex');
+                } else {
+                    btn.className = 'tab-inactive px-5 py-3 text-xs font-semibold flex items-center gap-2 transition-all hover:text-gray-300';
+                    panel.classList.add('hidden');
+                    panel.classList.remove('flex');
+                }
+            });
+        }
+
+        // ─── Code Editor ──────────────────────────────────────────
+        const STARTER = {
+            javascript: '// Write your solution here\nfunction solution(input) {\n    \n}\n',
+            python: '# Write your solution here\ndef solution(input):\n    pass\n',
+            java: '// Write your solution here\npublic class Solution {\n    public static void main(String[] args) {\n        \n    }\n}\n',
+            cpp: '// Write your solution here\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n',
+            typescript: '// Write your solution here\nfunction solution(input: any): any {\n    \n}\n'
+        };
+        document.getElementById('lang-select').addEventListener('change', function () {
+            const ed = document.getElementById('code-editor');
+            if (ed.value.trim() === '' || ed.value.trim() === '') {
+                ed.value = STARTER[this.value] || '';
+                syncLineNumbers();
+            }
+        });
+        function syncLineNumbers() {
+            const ed = document.getElementById('code-editor');
+            const lines = ed.value.split('\n').length;
+            document.getElementById('line-numbers').innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+            document.getElementById('editor-char-count').textContent = ed.value.length + ' chars';
+        }
+        function handleEditorKey(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const ed = e.target;
+                const start = ed.selectionStart;
+                ed.value = ed.value.substring(0, start) + '    ' + ed.value.substring(ed.selectionEnd);
+                ed.selectionStart = ed.selectionEnd = start + 4;
+                syncLineNumbers();
+            }
+        }
+        function clearEditor() {
+            if (confirm('Clear the editor?')) {
+                const ed = document.getElementById('code-editor');
+                const lang = document.getElementById('lang-select').value;
+                ed.value = STARTER[lang] || '';
+                syncLineNumbers();
+            }
+        }
+        function copyCode() {
+            navigator.clipboard.writeText(document.getElementById('code-editor').value)
+                .then(() => showToast('Code copied!', 'success'))
+                .catch(() => showToast('Copy failed', 'error'));
+        }
+        function runCode() {
+            const btn = document.getElementById('run-btn');
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Running...';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-play"></i> Run Code';
+                btn.disabled = false;
+                showToast('Code executed (sandbox mode — no real output)', 'success');
+            }, 1200);
+        }
+
+        // ─── Notes ────────────────────────────────────────────────
+        function saveNotes() {
+            localStorage.setItem('interview-notes', document.getElementById('notes-editor').value);
+            setText('notes-saved', 'Saved \u2713');
+            setTimeout(() => setText('notes-saved', 'Auto-saved'), 1500);
+        }
+        function loadNotes() {
+            const saved = localStorage.getItem('interview-notes');
+            if (saved) document.getElementById('notes-editor').value = saved;
+        }
+
+        // ─── Skip Question ────────────────────────────────────────
+        function skipQuestion() {
+            if (window._addToTranscript) {
+                window._addToTranscript('system', 'Question skipped. Moving on...');
+                advanceStage();
+                if (window._generateNextQuestion) window._generateNextQuestion();
+            }
+        }
+
+        // ─── Finish Modal ─────────────────────────────────────────
+        function openFinishModal() {
+            const elapsed = Math.floor((Date.now() - interviewStartTime) / 1000);
+            const m = Math.floor(elapsed / 60);
+            const s = elapsed % 60;
+            setText('modal-duration', m + ' min ' + s + ' sec');
+            const count = (window._transcriptCount || 0);
+            setText('modal-exchanges', count + ' exchange' + (count !== 1 ? 's' : ''));
+            document.getElementById('finish-modal').classList.remove('hidden');
+        }
+        function closeModal() {
+            document.getElementById('finish-modal').classList.add('hidden');
+        }
+        async function confirmFinish() {
+            const btn = document.getElementById('confirm-finish-btn');
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
+            btn.disabled = true;
+
+            // Collect session data
+            const transcript = window._transcript || [];
+            const code = document.getElementById('code-editor').value;
+            const notes = document.getElementById('notes-editor').value;
+            const duration = Math.floor((Date.now() - interviewStartTime) / 1000);
+
+            const results = {
+                role: sessionRole,
+                experience: sessionExperience,
+                transcript: transcript,
+                code: code,
+                notes: notes,
+                duration: duration,
+                date: new Date().toISOString(),
+                score: estimateScore(transcript)
+            };
+            localStorage.setItem('interviewResults', JSON.stringify(results));
+
+            // Try to save to backend
+            const token = localStorage.getItem('access_token');
+            if (token && transcript.length > 0) {
+                try {
+                    await fetch('/api/interview/save', {
+                        method: 'POST',
+                        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            role: sessionRole,
+                            transcript: transcript,
+                            feedback: { notes: notes, code: code },
+                            score: results.score
+                        })
+                    });
+                } catch (e) { console.warn('Save to backend failed:', e); }
+            }
+
+            // Stop camera
+            if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+
+            showToast('Session saved! Generating feedback...', 'success');
+            setTimeout(() => { window.location.href = '/feedback'; }, 1000);
+        }
+
+        function estimateScore(transcript) {
+            const userTurns = transcript.filter(t => t.role === 'user').length;
+            if (userTurns === 0) return 0;
+            const base = Math.min(60 + userTurns * 5, 95);
+            return Math.max(30, base + Math.floor(Math.random() * 10));
+        }
+
+        // ─── Helpers ──────────────────────────────────────────────
+        function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+        function showToast(msg, type) {
+            type = type || 'success';
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const iconI = document.getElementById('toast-icon-i');
+            document.getElementById('toast-message').textContent = msg;
+            icon.className = 'flex-shrink-0 w-6 h-6 rounded-full ' + (type === 'success' ? 'bg-green-500' : 'bg-red-500') + ' flex items-center justify-center';
+            iconI.className = 'fas ' + (type === 'success' ? 'fa-check' : 'fa-times') + ' text-xs text-white';
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // ─── AI speaking visual ───────────────────────────────────
+        function setAISpeaking(active) {
+            const ring = document.getElementById('speaking-ring');
+            const wave = document.getElementById('ai-waveform');
+            const indicator = document.getElementById('ai-speaking-indicator');
+            if (ring) ring.classList.toggle('opacity-100', active);
+            if (ring) ring.classList.toggle('opacity-0', !active);
+            if (ring) ring.classList.toggle('speaking-ring', active);
+            if (wave) wave.classList.toggle('opacity-100', active);
+            if (wave) wave.classList.toggle('opacity-0', !active);
+            if (indicator) indicator.classList.toggle('hidden', !active);
+        }
+        // Expose for script.js
+        window._setAISpeaking = setAISpeaking;
+
+        // Show current question chip
+        function showQuestion(text) {
+            const chip = document.getElementById('question-chip');
+            const qt = document.getElementById('current-question-text');
+            if (chip && qt) {
+                qt.textContent = text;
+                chip.classList.remove('hidden');
+            }
+        }
+        window._showQuestion = showQuestion;
+
+        // ─── Boot ─────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            loadSessionContext();
+            initStageDots();
+            startTimer();
+            initCamera();
+            loadNotes();
+
+            // Starter code
+            const lang = document.getElementById('lang-select').value;
+            document.getElementById('code-editor').value = STARTER[lang] || '';
+            syncLineNumbers();
+
+            // Finish button
+            document.getElementById('finish-btn').addEventListener('click', openFinishModal);
+
+            showToast('Session started · ' + sessionRole, 'success');
+        });
+    </script>
+
+    <!-- Load existing interview logic (speech + AI calls) -->
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>

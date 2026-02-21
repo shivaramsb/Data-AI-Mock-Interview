@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - InterviewAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Grid pattern for the left side */
+        .bg-grid-pattern {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+    </style>
+</head>
+
+<body class="h-screen w-full flex overflow-hidden">
+
+    <!-- Left Side: Visual & Branding (Blue) -->
+    <div
+        class="hidden lg:flex lg:w-1/2 bg-brand-600 relative flex-col justify-center items-center text-white overflow-hidden">
+        <!-- Grid Background -->
+        <div class="absolute inset-0 bg-grid-pattern opacity-20"></div>
+
+        <!-- Floating Elements/Decorations -->
+        <div
+            class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob">
+        </div>
+        <div
+            class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000">
+        </div>
+
+        <!-- Content Container -->
+        <div class="relative z-10 text-center px-12 max-w-lg">
+
+            <!-- Icon Card -->
+            <div
+                class="bg-white rounded-2xl w-20 h-20 mx-auto mb-8 flex items-center justify-center shadow-xl shadow-blue-900/20">
+                <div class="bg-brand-600 rounded-lg w-12 h-12 flex items-center justify-center">
+                    <i class="fas fa-brain text-white text-2xl"></i>
+                </div>
+            </div>
+
+            <h2 class="text-4xl font-bold mb-6 leading-tight">Welcome back to your<br>career growth hub</h2>
+
+            <p class="text-blue-100 text-lg mb-12 font-light">
+                Practice makes perfect. Log in to continue your AI-powered interview journey and unlock your potential.
+            </p>
+
+            <!-- Feature Card Mockup -->
+            <div
+                class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 flex items-center space-x-4 max-w-xs mx-auto text-left transform hover:scale-105 transition-transform duration-300">
+                <div class="bg-blue-500/30 p-2 rounded-lg">
+                    <i class="fas fa-sparkles text-yellow-300"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm">AI Assistant Ready</h4>
+                    <p class="text-xs text-blue-200">3 custom scenarios waiting for you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side: Login Form (White) -->
+    <div class="w-full lg:w-1/2 bg-white flex flex-col justify-center items-center p-4 md:p-8 overflow-y-auto h-full">
+        <div class="w-full max-w-md space-y-8">
+
+            <!-- Mobile Header -->
+            <div class="lg:hidden text-center mb-8">
+                <div class="bg-brand-600 w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-2">
+                    <i class="fas fa-microphone-lines text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">InterviewAI</h2>
+            </div>
+
+            <div class="text-left">
+                <h2 class="text-3xl font-bold text-gray-900">Sign In</h2>
+                <p class="mt-2 text-gray-500">Enter your credentials to access your account</p>
+            </div>
+
+            <form id="login-form" class="mt-8 space-y-6">
+                <!-- Linking directly to dashboard for demo -->
+                <div class="space-y-5">
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-envelope text-gray-400"></i>
+                            </div>
+                            <input id="email" name="email" type="email" autocomplete="email" required
+                                class="appearance-none rounded-lg relative block w-full px-3 py-3 pl-10 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-brand-500 focus:border-brand-500 sm:text-sm transition-all"
+                                placeholder="name@company.com">
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                            <a href="#" class="text-sm font-semibold text-brand-600 hover:text-brand-500">Forgot
+                                Password?</a>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-gray-400"></i>
+                            </div>
+                            <input id="password" name="password" type="password" autocomplete="current-password"
+                                required
+                                class="appearance-none rounded-lg relative block w-full px-3 py-3 pl-10 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-brand-500 focus:border-brand-500 sm:text-sm transition-all"
+                                placeholder="••••••••">
+                            <div
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox"
+                            class="h-4 w-4 text-brand-600 focus:ring-brand-500 border-gray-300 rounded cursor-pointer">
+                        <label for="remember-me" class="ml-2 block text-sm text-gray-700 cursor-pointer">
+                            Remember me for 30 days
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit"
+                        class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-all shadow-lg shadow-brand-500/30">
+                        Log In
+                        <span class="absolute right-0 inset-y-0 flex items-center pr-3">
+                            <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-white text-gray-500">Or continue with</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-3">
+                    <button
+                        class="w-full flex justify-center items-center py-2.5 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-200 transition-all">
+                        <img class="h-5 w-5 mr-2" src="https://www.svgrepo.com/show/475656/google-color.svg"
+                            alt="Google">
+                        Google
+                    </button>
+                    <button
+                        class="w-full flex justify-center items-center py-2.5 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-200 transition-all">
+                        <img class="h-5 w-5 mr-2" src="https://www.svgrepo.com/show/448234/linkedin.svg" alt="LinkedIn">
+                        LinkedIn
+                    </button>
+                </div>
+            </div>
+
+            <p class="mt-8 text-center text-sm text-gray-600">
+                Don't have an account?
+                <a href="/signup" class="font-semibold text-brand-600 hover:text-brand-500 transition-colors">Sign up
+                    for free</a>
+            </p>
+        </div>
+
+        <!-- Footer Links -->
+        <div class="mt-12 flex space-x-6 text-xs text-gray-400">
+            <a href="/privacy" class="hover:text-gray-600">Privacy Policy</a>
+            <a href="/terms" class="hover:text-gray-600">Terms of Service</a>
+            <a href="/help" class="hover:text-gray-600">Help Center</a>
+            <span>&copy; 2026 InterviewAI</span>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-white text-gray-800 border border-gray-200 shadow-xl rounded-xl px-5 py-3 text-sm font-medium transition-all duration-500 opacity-0 -translate-y-4 pointer-events-none max-w-xs">
+        <div id="toast-icon" class="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center">
+            <i id="toast-icon-i" class="fas fa-check text-xs text-white"></i>
+        </div>
+        <span id="toast-message">Logged in successfully!</span>
+    </div>
+
+    <script>
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const iconI = document.getElementById('toast-icon-i');
+            const msg = document.getElementById('toast-message');
+
+            msg.textContent = message;
+
+            if (type === 'success') {
+                icon.className = 'flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center';
+                iconI.className = 'fas fa-check text-xs text-white';
+            } else {
+                icon.className = 'flex-shrink-0 w-6 h-6 rounded-full bg-red-500 flex items-center justify-center';
+                iconI.className = 'fas fa-times text-xs text-white';
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+        // Password Visibility Toggle
+        const togglePassword = document.querySelector('.fa-eye');
+        const passwordInput = document.getElementById('password');
+
+        if (togglePassword) {
+            togglePassword.addEventListener('click', function (e) {
+                // toggle the type attribute
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+
+                // toggle the eye slash icon
+                this.classList.toggle('fa-eye-slash');
+                this.classList.toggle('fa-eye');
+            });
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('access_token', data.access_token);
+                    if (data.user) {
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                    }
+                    showToast('Logged in successfully!', 'success');
+                    setTimeout(() => { window.location.href = '/dashboard'; }, 1500);
+                } else {
+                    const data = await response.json();
+                    showToast(data.detail || 'Login failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred. Please try again.', 'error');
+            }
+        });
+    </script>
+</body>
+
+</html>
